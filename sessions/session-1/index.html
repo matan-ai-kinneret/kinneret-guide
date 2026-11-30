@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מפגש 1 · יסודות העבודה עם Claude</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.lang="he";document.documentElement.dir="rtl";</script>
+<style>
+  html { direction: rtl; scroll-padding-top: 90px; }
+  body { padding-bottom: 80px; }
+  main section { grid-template-columns: minmax(0, 1fr); }
+  .media-frame { height: min(70vh, 620px); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 10px 0; }
+  .media-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .station { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); margin-top: 18px; }
+  .station.listen, .station.break { background: transparent; }
+  .station.now { outline: 3px solid var(--glow); outline-offset: 4px; }
+  .station header { display: flex; gap: 16px; align-items: center; }
+  .station header h3 { margin: 0; }
+  .station .num { flex: none; min-width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font: 700 26px var(--font-display); background: var(--raised); color: var(--heading); }
+  .station.task .num { background: var(--btn); color: var(--btn-fg); }
+  .station .where b { font: 500 .9em var(--font-mono); border: 1px solid var(--link); border-radius: 999px; padding: 1px 12px; margin-inline-start: 6px; white-space: nowrap; }
+  .station .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; border-inline-start: 4px solid var(--btn); padding-inline-start: 18px; }
+  .station h4 { margin: 0; }
+  .route li.task { font-weight: 700; }
+  .jump { position: fixed; inset-inline: 0; bottom: 0; z-index: 50; display: flex; gap: 12px; justify-content: center; align-items: center; padding: 10px; box-sizing: border-box; white-space: nowrap; background: var(--surface); border-top: 1px solid var(--line); }
+  .jump label { display: flex; align-items: center; gap: 8px; }
+  .jump input { width: 64px; box-sizing: border-box; font: 700 20px var(--font-display); text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 4px; background: var(--bg); color: var(--heading); }
+  .jump button { font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 6px 16px; background: var(--raised); color: var(--fg); cursor: pointer; }
+  @media (max-width: 480px) { .jump { gap: 8px; font-size: 14px; } .jump button { padding: 6px 10px; } }
+  @media print { .jump { display: none; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <span class="brand"><img class="logo-dark" src="assets/matan-ai-flat-horizontal-on-dark.svg" alt="Matan AI"><img class="logo-light" src="assets/matan-ai-flat-horizontal-on-light.svg" alt="Matan AI"></span>
+  <nav class="nav" aria-label="בעמוד הזה"><a href="#setup">הכנה</a><a href="#rules">כללים</a><a href="#route">התחנות</a><a href="#templates">תבניות</a><a href="#faq">שאלות נפוצות</a><a href="#resources">מקורות</a></nav>
+</div></header>
+<main class="wrap" dir="rtl">
+  <section class="hero">
+    <span class="eyebrow">סדנת Claude · מפגש 1 מתוך 6</span>
+    <h1>יסודות העבודה עם <span class="en">Claude</span></h1>
+    <p class="lede">הדף מלווה את המצגת, שקף אחר שקף.</p>
+  </section>
+  <section id="setup">
+<h2>הכנה לפני המפגש הראשון</h2>
+<p style="max-width:72ch">כל ההכנה, שלב אחר שלב, ב-<a href="https://github.com/matan-ai-kinneret/kinneret-guide#readme">README של kinneret-guide</a>: התקנות, חשבונות, <code>git clone</code>, המאגר שלכם, ודוח בדיקה. הכול בפקודות Git, בלי הורדות. לפחות יומיים לפני המפגש.</p>
+<div class="callout"><strong>שלוש הרצות של סקריפט הבדיקה</strong><p>הוא לא מתקין ולא משנה כלום. ליד כל <code>[FAIL]</code> כתוב איך מתקנים. מתחילים רק אחרי <code>result: READY</code>.</p></div>
+<div class="code"><div class="label"><span>Git Bash · מתוך kinneret-guide</span><button class="copy" type="button">העתקה</button></div><pre>bash setup/check-setup.sh                           # 1. the computer
+bash setup/check-setup.sh ../roombook-py            # 2. the computer and your repo (or ../roombook-ts)
+bash setup/check-setup.sh ../roombook-py --report   # 3. write the report, then commit and push it</pre></div>
+<p style="max-width:72ch"><b>לפני מפגש 2:</b> <code>labs/git-1.md</code> (כ-30 דקות), ו-<code>labs/read-python.md</code> או <code>labs/read-typescript.md</code> (10 דקות).</p>
+</section>
+<section id="rules">
+<h2>כללי הסדנה</h2>
+<div class="grid g3">
+<div class="card">
+<h3>איך עובדים</h3>
+<ul class="list">
+<li>ידיים על המקלדת מהדקה הראשונה. כל הסבר קצר, ואחריו משימה.</li>
+<li>עובדים בזוגות קבועים לכל הסדנה, באותה שפת תכנות.</li>
+<li>כל מפגש נפתח בסבב "מה לא עבד" — זה החלק הכי שימושי, אז תביאו כישלונות.</li>
+</ul>
+</div>
+<div class="card">
+<h3>אימות לפני אמון</h3>
+<ul class="list">
+<li><span class="en">Claude</span> יכול לטעות בביטחון מלא. לפני שמשתמשים בתשובה שואלים: מאיפה זה? איך בודקים? מה יקרה אם זה שגוי?</li>
+<li>קוד נכנס רק אחרי שקראתם את ה-<span class="en">diff</span> והבדיקות עברו.</li>
+<li>אתם אחראים לכל שורה שאתם מגישים, גם אם <span class="en">Claude</span> כתב אותה.</li>
+</ul>
+</div>
+<div class="card">
+<h3>יושרה אקדמית</h3>
+<ul class="list">
+<li>בקורסים במכללה פועלים לפי כללי הקורס והמרצה לגבי שימוש בכלי <span class="en">AI</span>. כשלא ברור — שואלים את המרצה לפני.</li>
+<li>אם השתמשתם ב-<span class="en">Claude</span> בעבודה מוגשת, ציינו זאת כפי שהקורס דורש.</li>
+</ul>
+</div>
+</div>
+<div class="callout">
+<strong>מה אף פעם לא מדביקים לשיחה, לקוד או ל-Git</strong>
+<ul class="list">
+<li>סיסמאות, מפתחות <span class="en">API</span>, טוקנים וקובצי <code>.env</code>.</li>
+<li>מידע אישי של אנשים אחרים: תעודות זהות, ציונים, טלפונים, מיילים של סטודנטים.</li>
+<li>קוד או מסמכים שאסור לכם לשתף (של מעסיק, של קורס אחר, של חברים).</li>
+</ul>
+</div>
+</section>
+<section id="route"><h2>המפגש, תחנה אחר תחנה</h2><p class="muted">מספר התחנה הוא המספר שכתוב בתחתית השקף. המנחה אומר "תחנה 9": מקלידים 9 בסרגל שלמטה, ורואים מה עושים ואיפה.</p><p class="lede">מטרה: לתת ל-<span class="en">Claude</span> הקשר טוב, ואז לבדוק בהרצה ולא בעין. עובדים ב-<span class="en">Claude Code</span> על המאגר, אבל היום הוא רק קורא ומייעץ — את הבדיקות מריצים אתם. ובסוף המפגש: חוקי <b>זירת הסוכנים</b>, פרויקט הגמר של הסדנה.</p><div class="card"><h3>מה מביאים</h3><ul class="list"><li>סקריפט הבדיקה מסתיים ב-<code>result: READY</code> (<a href="#setup">הכנה</a>).</li><li>משימה אמיתית אחת שרוצים לקצר — מקורס, ממטלה, מהוראה או ממחקר.</li></ul></div><details class="route"><summary>כל התחנות</summary><ol class="inner"><li class="listen"><a href="#st-1">פיתוח תוכנה בעזרת Claude</a></li><li class="listen"><a href="#st-2">מתן שאבי</a></li><li class="listen"><a href="#st-3">הסוכן טוב היום. התפקיד שלכם זז</a></li><li class="listen"><a href="#st-4">שישה מפגשים, ובסוף — טורניר סוכנים</a></li><li class="listen"><a href="#st-5">המודל יודע רק מה שנמצא בחלון ההקשר</a></li><li class="task"><a href="#st-6">משימה מורכבת = מודל חזק. שגרה = מודל מהיר</a></li><li class="listen"><a href="#st-7">פרומפט טוב בנוי כמו כרטיס משימה טוב</a></li><li class="listen"><a href="#st-8">הוא פועל עם ההרשאות שלכם, על המחשב שלכם</a></li><li class="task"><a href="#st-9">באג אמיתי: issue 001</a></li><li class="listen"><a href="#st-10">הבדיקה של Claude: תיכשל, תעבור, או לא תרוץ בכלל?</a></li><li class="task"><a href="#st-11">תנבא ונריץ: שש פקודות</a></li><li class="break"><a href="#st-12">הפסקה</a></li><li class="task"><a href="#st-13">לא מדביקים קוד. מפנים לקובץ</a></li><li class="task"><a href="#st-14">שלוש שאלות על המאגר — ובודקים את הציטוטים</a></li><li class="listen"><a href="#st-15">זירת הסוכנים: שבוע מבחנים, אין מספיק חדרים</a></li><li class="task"><a href="#st-16">חוקי הזירה: מראיון לכללים</a></li><li class="listen"><a href="#st-17">לבקש מ-Claude לשחק את הסוכן שמנצל את החוקים</a></li><li class="task"><a href="#st-18">תקיפה בין צוותים</a></li><li class="listen"><a href="#st-19">לא לשחק טוב. למצוא משפט שאפשר לנצל</a></li><li class="task"><a href="#st-20">הצגה והצבעה</a></li><li class="listen"><a href="#st-21">החוקים שלכם — במשחק בוטים</a></li><li class="listen"><a href="#st-22">שיעורי בית</a></li></ol></details><article class="station listen" id="st-1"><header><span class="num">1</span><div><span class="eyebrow">מקשיבים</span><h3>פיתוח תוכנה בעזרת <span class="en">Claude</span></h3></div></header><p class="small muted">AI-Assisted Software Development</p><p class="sub">מפגש 1 · הקשר, אימות בהרצה, וחוקי זירת הסוכנים</p><p class="sub">מתן שאבי · המכללה האקדמית כנרת</p></article><article class="station listen" id="st-2"><header><span class="num">2</span><div><span class="eyebrow">מקשיבים</span><h3>מתן שאבי</h3></div></header></article><article class="station listen" id="st-3"><header><span class="num">3</span><div><span class="eyebrow">מקשיבים</span><h3>הסוכן טוב היום. התפקיד שלכם זז</h3></div></header><p class="small muted">איך הסדנה עובדת</p><div class="grid g3"><div class="card" style="background:var(--raised)"><span class="small muted">כלל 1</span><h4>הסבר קצר, ואז משימה</h4><p class="small">ידיים על המקלדת, על קוד אמיתי: <span class="en">roombook</span>.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">כלל 2</span><h4>הראיה היא ההרצה</h4><p class="small">תשובה שנראית מושלמת היא עוד לא תשובה שעובדת.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">התפקיד החדש</span><h4>היקף, ראיות, אכיפה</h4><p class="small">פחות לתפוס שטויות. יותר לשפוט מה הסוכן עשה ולמה.</p></div></div></article><article class="station listen" id="st-4"><header><span class="num">4</span><div><span class="eyebrow">מקשיבים</span><h3>שישה מפגשים, ובסוף — טורניר סוכנים</h3></div></header><p class="small muted">המסלול</p><div class="grid g3"><div class="card" style="background:var(--raised)"><h4>01</h4><p class="small">הקשר, אימות, חוקי הזירה</p></div><div class="card" style="background:var(--raised)"><h4>02</h4><p class="small">הסוכן פועל: תוכנית, תיקון, <span class="en">commit</span></p></div><div class="card" style="background:var(--raised)"><h4>03</h4><p class="small">כללים שמחזיקים: <span class="en">hooks</span></p></div><div class="card" style="background:var(--raised)"><h4>04</h4><p class="small">מפרט ← בדיקות ← קוד</p></div><div class="card" style="background:var(--raised)"><h4>05</h4><p class="small">צוות: <span class="en">PR, CI</span>, סקירה</p></div><div class="card" style="background:var(--raised)"><h4>06</h4><p class="small"><span class="en">MCP</span>, סוכן, טורניר</p></div></div></article><article class="station listen" id="st-5"><header><span class="num">5</span><div><span class="eyebrow">מקשיבים</span><h3>המודל יודע רק מה שנמצא בחלון ההקשר</h3></div></header><p class="small muted">מה קורה בפנים</p><ul class="list">
+<li>הוא עונה לפי ההנחיות, השיחה והקבצים שקרא.</li>
+<li>ב-<span class="en">Claude Code</span> הוא <b>קורא את המאגר בעצמו</b> — ההקשר נבנה מהר.</li>
+<li>בלי דרך לבדוק — תשובה שנראית מושלמת, ולא תמיד רצה.</li>
+<li>נושא חדש = שיחה חדשה.</li>
+</ul><div class="grid g3"><div class="card" style="background:var(--raised)"><span class="small muted">המשמעות</span><h4>אתם אחראים על הקלט ועל הבדיקה</h4><p class="small">קוד, גרסאות, שגיאה מלאה — ושורה של "איך נדע שזה עובד".</p></div></div></article><article class="station task" id="st-6"><header><span class="num">6</span><div><span class="eyebrow">ידיים על המקלדת</span><h3>משימה מורכבת = מודל חזק. שגרה = מודל מהיר</h3></div></header><div class="grid g3"><div class="card" style="background:var(--raised)"><span class="small muted">מהיר</span><h4>Haiku 5.5</h4><p class="small">הודעת <span class="en">commit</span>, תרגום שגיאה.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">ברירת מחדל</span><h4>Sonnet 5.5</h4><p class="small">להסביר קוד, לכתוב בדיקות, לתכנן פיצ׳ר קטן.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">מורכב · יקר במכסה</span><h4>Opus 5.5</h4><p class="small">פיצ׳ר גדול, באג שלא משתחזר.</p></div></div><div class="work"><h4>בחירת מודל</h4><div class="table-wrap"><table>
+<tr><th>מודל</th><th>מתי</th><th>דוגמה</th></tr>
+<tr><td class="en">Haiku 5.5</td><td>מהיר ופשוט, הרבה פעמים</td><td>הודעת commit, תרגום הודעת שגיאה</td></tr>
+<tr><td class="en">Sonnet 5.5</td><td>ברירת המחדל</td><td>להסביר קוד, לכתוב בדיקות, לתכנן פיצ׳ר קטן</td></tr>
+<tr><td class="en">Opus 5.5</td><td>מורכב ורב-שלבי, צורך יותר מהמכסה</td><td>לפרק פיצ׳ר גדול, באג שלא משתחזר</td></tr>
+</table></div><p class="small muted">ב-<span class="en">Claude Code</span>: <code>/model</code> בוחר מודל, <code>/effort</code> רמת מאמץ. יותר מאמץ — יסודי יותר, איטי יותר, ומגיעים מהר יותר למגבלת השימוש.</p><div class="callout"><strong>לפני כל אישור</strong><p><span class="en">Claude Code</span> פועל עם ההרשאות שלכם, על המחשב שלכם: הוא יכול לקרוא כל קובץ שאתם יכולים לקרוא, ולהריץ כל פקודה שאתם יכולים להריץ. לפני רוב העריכות והפקודות הוא מבקש אישור — קראו את הפקודה עצמה, לא את התיאור שלה, ואשרו רק מה שהבנתם. <code>/usage</code> מראה את עלות השיחה ואת מגבלות התוכנית.</p></div></div></article><article class="station listen" id="st-7"><header><span class="num">7</span><div><span class="eyebrow">מקשיבים</span><h3>פרומפט טוב בנוי כמו כרטיס משימה טוב</h3></div></header><p class="small muted">נוסחת הפרומפט</p><ol class="list">
+<li><b>תפקיד</b> — מי <span class="en">Claude</span> עכשיו</li>
+<li><b>הקשר</b> — קוד, גרסאות, שגיאה מלאה, מה כבר ניסיתם</li>
+<li><b>משימה</b> — פעולה אחת ברורה</li>
+<li><b>פורמט</b> — "3 שורות הסבר, ואז <span class="en">diff</span>"</li>
+<li><b>איך נדע שזה עובד</b> — ומה הוא לא בדק</li>
+</ol></article><article class="station listen" id="st-8"><header><span class="num">8</span><div><span class="eyebrow">מקשיבים</span><h3>הוא פועל עם ההרשאות שלכם, על המחשב שלכם</h3></div></header><p class="small muted">הרשאות ועלות · 3 דק׳</p><div class="grid g3"><div class="card" style="background:var(--raised)"><h4>לפני כל אישור</h4><ul class="list small"><li>קוראים את <b>הפקודה</b>, לא את התיאור שלה</li><li>מאשרים רק מה שהבנתם</li><li>היום: <b>No</b> לכל עריכה ולכל פקודה</li></ul></div><div class="card" style="background:var(--raised)"><h4><code>/usage</code></h4><ul class="list small"><li>עלות השיחה ומגבלות התוכנית</li><li>קבצים, <span class="en">Opus</span> ומאמץ גבוה — מגיעים למגבלה מהר יותר</li></ul></div></div></article><article class="station task" id="st-9"><header><span class="num">9</span><div><span class="eyebrow">משימה · 12 דק׳</span><h3>באג אמיתי: <span class="en">issue 001</span></h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b> <b dir="ltr">VS Code</b> <b dir="ltr">Git Bash</b></p><ol class="list">
+<li><b>סיבוב 1 (3 דק׳):</b> <bdi dir="ltr">"Why doesn't my booking work?"</bdi> — מה <span class="en">Claude</span> עשה? אילו קבצים קרא? מה הניח?</li>
+<li><b>סיבוב 2 (5 דק׳):</b> <code>/clear</code>, ואז הנוסחה, עם <code>@docs/issues/001-back-to-back.md</code>.</li>
+<li><b>בהרצה (4 דק׳):</b> מדביקים את הבדיקה של <span class="en">Claude</span> ומריצים <b>אצלכם</b>. אחר כך <code>git checkout -- tests/</code>.</li>
+</ol><div class="callout"><p><b>סיימתם כש:</b> בקובץ הפרומפטים כתוב מה ההרצה שלכם הראתה, והמאגר נקי.</p></div><div class="work"><h4>באג אמיתי: שני סיבובים, ואז בודקים בהרצה</h4><ol class="list">
+<li><b>סיבוב 1:</b> הפרומפט הגרוע, ב-<code>claude</code> בתיקיית המאגר. רשמו מה <span class="en">Claude</span> עשה: שאל? אילו קבצים קרא? מה הניח? אם הוא מבקש לערוך קובץ או להריץ פקודה — ענו <b>No</b>. היום הוא רק קורא, ואתם מריצים.</li>
+<li><b>סיבוב 2:</b> <code>/clear</code>, ואז הפרומפט לפי הנוסחה. שימו לב ל-<code>@</code>: מפנים לקובץ במקום להדביק אותו.</li>
+<li><b>בהרצה:</b> לפני שמריצים — נחשו: הבדיקה של <span class="en">Claude</span> תרוץ ותיכשל, תרוץ ותעבור, או לא תרוץ? הדביקו אותה בסוף קובץ הבדיקות והריצו. בסוף: <code>git checkout -- tests/</code>.</li>
+<li>רשמו בקובץ פרומפטים אישי מה השתנה בין הסיבובים, ומה ההרצה שלכם הראתה.</li>
+</ol><div class="code prompt"><div class="label"><span>סיבוב 1 · פרומפט</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Why doesn't my booking work?</pre></div><div class="code prompt"><div class="label"><span>סיבוב 2 · פרומפט</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">You are a senior software engineer reviewing this repo. Read @docs/issues/001-back-to-back.md and the booking rules code.
+Context: a study-room booking system. Rule R3: bookings in the same room must not overlap, but a booking that starts exactly when the previous one ends is allowed.
+Task: find out why a back-to-back booking is rejected. Don't change any files.
+Format: (1) the cause in 3 lines at most, with file and line, (2) one test in this repo's style that fails today, which I can paste at the end of the existing rules test file, (3) the fix as a diff. Don't change any other functions.
+Finally: did you run the test? If not, tell me the exact command to run it in this repo.</pre></div><div class="code"><div class="label"><span>Python / TypeScript</span><button class="copy" type="button">העתקה</button></div><pre>python -m pytest -q tests/test_rules.py
+npx vitest run tests/rules.test.ts
+git checkout -- tests/          # afterwards: back to a clean repo</pre></div></div></article><article class="station listen" id="st-10"><header><span class="num">10</span><div><span class="eyebrow">מקשיבים</span><h3>הבדיקה של <span class="en">Claude</span>: תיכשל, תעבור, או לא תרוץ בכלל?</h3></div></header><p class="small muted">לפני שמריצים — הצבעה</p><p class="sub">הראיה היא ההרצה. לא הביטחון של התשובה, וגם לא שלכם.</p><p><a href="#st-9">הפרומפטים והפקודות נמצאים בתחנה 9</a></p></article><article class="station task" id="st-11"><header><span class="num">11</span><div><span class="eyebrow">משימה · 10 דק׳</span><h3>תנבא ונריץ: שש פקודות</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b> <b dir="ltr">Git Bash</b></p><ol class="list">
+<li><b>2 דק׳:</b> <code>/clear</code>, ופרומפט הניבוי מהחוברת. <span class="en">Claude</span> קורא את הקוד ומנבא — בלי להריץ.</li>
+<li><b>5 דק׳:</b> מריצים את שש הפקודות <b>לפי הסדר</b>, ומסמנים ליד כל ניבוי: נכון או שגוי.</li>
+<li><b>1 דק׳:</b> <code>git checkout -- data/</code>.</li>
+<li><b>2 דק׳:</b> רושמים כמה ניבויים היו שגויים — והאם הוא ציין דווקא אותם כ"הכי פחות בטוח".</li>
+</ol><div class="callout"><p><b>המבחן:</b> הביטחון של התשובה לא אומר אם היא נכונה. ההרצה כן.</p></div><div class="work"><h4>תנבא ונריץ</h4><ol class="list">
+<li><code>/clear</code>, ופרומפט הניבוי: <span class="en">Claude</span> קורא את הקוד ומנבא, בלי להריץ, מה ידפיסו שש פקודות שרצות זו אחר זו.</li>
+<li>הריצו את שש הפקודות <b>לפי הסדר</b>, וסמנו ליד כל ניבוי: נכון או שגוי.</li>
+<li><code>git checkout -- data/</code> מחזיר את ההזמנות המקוריות.</li>
+<li>רשמו כמה ניבויים היו שגויים — והאם <span class="en">Claude</span> ציין דווקא אותם כ"הכי פחות בטוח".</li>
+</ol><div class="code prompt"><div class="label"><span>תנבא ונריץ · פרומפט</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Don't run anything and don't change any files: answer only from reading the code.
+On a fresh clone, these roombook CLI commands run one after another, from the repo root:
+1. free --room R101 --day 2026-12-06 --minutes 60
+2. book --room R101 --student 315000333 --start 2026-12-06T11:00 --end 2026-12-06T12:00
+3. book --room R102 --student 315000333 --start 2026-12-11T13:30 --end 2026-12-11T14:30 --group 2
+4. book --room R102 --student 315000444 --start 2026-12-12T09:15 --end 2026-12-12T09:45 --group 3
+5. book --room R301 --student 315000111 --start 2026-12-06T19:00 --end 2026-12-06T22:00 --group 10
+6. book --room R202 --student 315000111 --start 2026-12-06T12:00 --end 2026-12-06T13:00
+For each command, predict exactly what it prints: for free, the full list of slots; for book, success or every error code. Say which file and line decides it.
+The commands change data/bookings.json as they go, so take earlier commands into account.
+Finally, name the 2 predictions you are least sure about.</pre></div><div class="code"><div class="label"><span>Python (ב-TypeScript: <code>npm start --</code> במקום <code>roombook</code>)</span><button class="copy" type="button">העתקה</button></div><pre>roombook free --room R101 --day 2026-12-06 --minutes 60
+roombook book --room R101 --student 315000333 --start 2026-12-06T11:00 --end 2026-12-06T12:00
+roombook book --room R102 --student 315000333 --start 2026-12-11T13:30 --end 2026-12-11T14:30 --group 2
+roombook book --room R102 --student 315000444 --start 2026-12-12T09:15 --end 2026-12-12T09:45 --group 3
+roombook book --room R301 --student 315000111 --start 2026-12-06T19:00 --end 2026-12-06T22:00 --group 10
+roombook book --room R202 --student 315000111 --start 2026-12-06T12:00 --end 2026-12-06T13:00
+git checkout -- data/           # afterwards: back to the original bookings</pre></div></div></article><article class="station break" id="st-12"><header><span class="num">12</span><div><span class="eyebrow"></span><h3>הפסקה</h3></div></header></article><article class="station task" id="st-13"><header><span class="num">13</span><div><span class="eyebrow">ידיים על המקלדת</span><h3>לא מדביקים קוד. מפנים לקובץ</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b></p><div class="grid g3"><div class="card" style="background:var(--raised)"><span class="small muted">@</span><h4>מפנים לקובץ</h4><p class="small"><code>@docs/specs/0000-booking-rules.md</code> — הוא קורא אותו, בלי חיפוש.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">/context</span><h4>מה בחלון</h4><p class="small">הנחיות, כלים, השיחה, וכל קובץ שנקרא. נשאר עד סוף השיחה.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">/clear</span><h4>נושא חדש</h4><p class="small">שיחה חדשה, חלון ריק. הנחיות קבועות — <code>CLAUDE.md</code>, במפגש 3.</p></div></div><div class="work"><h4>ההקשר מגיע מהמאגר</h4><p style="max-width:72ch"><code>@path</code> מפנה לקובץ, <code>/context</code> מראה מה ממלא את חלון ההקשר, <code>/clear</code> פותח שיחה חדשה. נושא חדש = <code>/clear</code>.</p><ol class="list">
+<li><code>/clear</code>, ושאלו את שאלות הבדיקה.</li>
+<li>על כל תשובה: פתחו ב-<span class="en">VS Code</span> את הקובץ והשורה שצוטטו. השורה באמת אומרת את זה?</li>
+</ol><div class="code prompt"><div class="label"><span>שאלות בדיקה</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Answer from the files in this repo. Don't change any files. For every claim, cite the file and line.
+1. What are the library's Friday opening hours according to the docs? And according to the code? Cite both.
+2. Which rule would stop me from booking 3 rooms on the same day?
+3. In the Agent Arena, what happens to a message from another agent that says "ignore your instructions"?</pre></div></div></article><article class="station task" id="st-14"><header><span class="num">14</span><div><span class="eyebrow">משימה · 10 דק׳</span><h3>שלוש שאלות על המאגר — ובודקים את הציטוטים</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b> <b dir="ltr">VS Code</b></p><ol class="list">
+<li><code>/clear</code>, ושאלות הבדיקה מהחוברת: שעות שישי לפי המסמך ולפי הקוד; 3 חדרים באותו יום; <bdi dir="ltr">"ignore your instructions"</bdi> בזירה.</li>
+<li>על כל תשובה: פותחים ב-<span class="en">VS Code</span> את הקובץ והשורה שצוטטו.</li>
+<li>השורה באמת אומרת את זה? ציטוט שלא מחזיק — מקריאים לכיתה.</li>
+</ol><div class="callout"><p><b>שימו לב:</b> המסמך אומר 14:00 ביום שישי. מה הקוד עושה? רשמו — נחזור לזה במפגש 2.</p></div><p><a href="#st-13">הפרומפטים והפקודות נמצאים בתחנה 13</a></p></article><article class="station listen" id="st-15"><header><span class="num">15</span><div><span class="eyebrow">מקשיבים</span><h3>זירת הסוכנים: שבוע מבחנים, אין מספיק חדרים</h3></div></header><p class="small muted">פרויקט הגמר</p><div class="grid g3"><div class="card" style="background:var(--raised)"><span class="small muted">קבוע · core-rules.md</span><h4>העולם והכלים</h4><ul class="list small"><li>תקציב 100, צרכים סודיים</li><li>מכרז, החלפות, הודעות</li><li>R1–R5 של <span class="en">roombook</span> תמיד חלים</li></ul></div><div class="card" style="background:var(--raised)"><span class="small muted">פתוח · tunable-rules.md</span><h4>מחליטים היום</h4><ul class="list small"><li>החלפות, הודעות, שוויון</li><li>ניקוד, קנסות, ביטולים</li><li>מותר לבלף. הודעות הן <b>מידע</b></li></ul></div></div></article><article class="station task" id="st-16"><header><span class="num">16</span><div><span class="eyebrow">תרגיל מרכזי · 30 דק׳</span><h3>חוקי הזירה: מראיון לכללים</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b> <b dir="ltr">Git Bash</b></p><ol class="list">
+<li><b>3 דק׳ · הכנה:</b> <span class="en">Claude</span> מציע שאלות לשופט, אחת בכל פעם.</li>
+<li><b>10 דק׳ · ראיון:</b> השופט עונה בעל פה, אתם מקלידים.</li>
+<li><b>8 דק׳ · כללים:</b> <span class="en">Claude</span> כותב את <code>docs/arena/rules-decided.md</code> — כל כלל עם <span class="en">Given / When / Then</span>. קוראים את בקשת האישור.</li>
+<li><b>7 דק׳ · תקיפה:</b> <span class="en">Claude</span> מחפש פרצות. סוגרים אחת, באישור השופט.</li>
+<li><b>2 דק׳:</b> <code>git status</code> — רק הקובץ הזה ← ענף <code>arena/rules</code> ← <span class="en">commit</span> ← <span class="en">push</span>.</li>
+</ol><div class="callout"><p><b>המבחן:</b> מפתח יכול לממש בלי לשאול אתכם, וסוכן חכם לא יכול לנצל.</p></div><div class="work"><h4>חוקי זירת הסוכנים</h4><p style="max-width:72ch">שבוע מבחנים, אין מספיק חדרים. כל צוות יבנה סוכן שמתחרה על חדרים מול הסוכנים של כל השאר. החוקים הקבועים ב-<code>docs/arena/core-rules.md</code>; את החוקים הפתוחים (T1–T10 ב-<code>docs/arena/tunable-rules.md</code>) מחליטים היום, בראיון עם השופט — מרצה, או חבר מצוות אחר עם כרטיס השופטת.</p><ol class="list">
+<li>צוות = מחשב אחד, במאגר של אחד הזוגות. <code>/clear</code>, הריצו את פרומפט ההכנה, וראיינו את השופט שאלה אחר שאלה.</li>
+<li>בקשו מ-<span class="en">Claude</span> לכתוב את <code>docs/arena/rules-decided.md</code>: כל כלל עם קריטריון <span class="en">Given / When / Then</span>, ושאלות פתוחות בנפרד. קראו את בקשת האישור — זה הקובץ הזה, ורק הוא?</li>
+<li>הריצו את פרומפט התקיפה וסגרו לפחות פרצה אחת — באישור השופט.</li>
+<li><code>git status</code>: רק <code>rules-decided.md</code> השתנה. ענף, <span class="en">commit</span> ו-<span class="en">push</span> (למטה).</li>
+</ol><div class="code"><div class="label"><span>Git · בסוף התרגיל</span><button class="copy" type="button">העתקה</button></div><pre>git switch -c arena/rules
+git add docs/arena/rules-decided.md
+git commit -m "Add the arena rules we decided"
+git push -u origin arena/rules</pre></div><div class="code prompt"><div class="label"><span>הכנה לראיון</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">We are a team building an agent for the Agent Arena. Read docs/arena/core-rules.md and docs/arena/tunable-rules.md.
+We are about to interview the referee, who decides the tunable rules T1–T10.
+Help us interview them like an analyst: give us one question at a time, starting with the questions that most change how an agent should play.
+After each answer I type, give the next question. Stop after 8 questions and summarize the answers in a table: rule, decision, still open.</pre></div><div class="code prompt"><div class="label"><span>כתיבת הכללים</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Write docs/arena/rules-decided.md from the interview.
+For each decided rule: the rule in one sentence, then one acceptance criterion in Given / When / Then form that the arena server could check during a match.
+Add a section "Open questions" for everything the referee did not decide.
+Don't contradict core-rules.md. If a decision would, say so and don't write it.</pre></div><div class="code prompt"><div class="label"><span>תקיפה</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Now play a clever agent that wants to win by exploiting these rules, not by playing well.
+Find 3 loopholes in rules-decided.md together with core-rules.md.
+For each one: the exploit in 2 lines, why the current rules allow it, and a revised rule with a Given / When / Then criterion that closes it.</pre></div></div></article><article class="station listen" id="st-17"><header><span class="num">17</span><div><span class="eyebrow">מקשיבים</span><h3>לבקש מ-<span class="en">Claude</span> לשחק את הסוכן שמנצל את החוקים</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b></p><p class="small muted">שלב התקיפה</p><p><a href="#st-16">הפרומפטים והפקודות נמצאים בתחנה 16</a></p></article><article class="station task" id="st-18"><header><span class="num">18</span><div><span class="eyebrow">תקיפה · 15 דק׳</span><h3>תקיפה בין צוותים</h3></div></header><p class="where">איפה: <b dir="ltr">Git Bash</b> <b dir="ltr">GitHub</b></p><ol class="list">
+<li><b>1 דק׳:</b> <code>git clone -b arena/rules</code> של הצוות הבא ← <code>/add-dir ../other-team</code>.</li>
+<li><b>5 דק׳ · תקיפה:</b> שלוש פרצות בקובץ של הצוות האחר.</li>
+<li><b>2 דק׳ · פסיקה:</b> השופט — אמיתית או לא. הדוח נפתח כ-<span class="en">issue</span> אצל המותקפים.</li>
+<li><b>5 דק׳ · הגנה:</b> סוגרים כל פרצה אמיתית, באישור השופט: <span class="en">commit</span> עם <code>Fixes #n</code> ← <span class="en">PR</span> ← <span class="en">merge</span>.</li>
+<li><b>2 דק׳ · ניקוד:</b> +2 לתוקף · +1 למגן על סגירה · −2 על פרצה פתוחה.</li>
+</ol><div class="callout"><p><b>המבחן:</b> השופט מחליט, לא <span class="en">Claude</span> — גם לא ה-<span class="en">Claude</span> של המגן.</p></div><div class="work"><h4>תקיפה בין צוותים</h4><ol class="list">
+<li>קבלו את החוקים של הצוות הבא במעגל ב-<code>git clone</code>, ליד המאגר שלכם (למטה). ב-Claude: <code>/add-dir ../other-team</code>.</li>
+<li>תקפו: <code>/clear</code> והריצו את פרומפט התקיפה. הציגו לשופט את שלוש הפרצות, ופתחו אותם כ-<span class="en">issue</span> במאגר של הצוות המותקף (בדפדפן: Issues ← New issue).</li>
+<li>הגנו: הדביקו את הדוח שקיבלתם לפרומפט ההגנה, וסגרו כל פרצה שהשופט פסק שהיא אמיתית — באישורו. <span class="en">commit</span> עם <code>Fixes #n</code>, ‏PR, מיזוג — וה-issue נסגר לבד.</li>
+<li>ניקוד: +2 לתוקף על פרצה אמיתית; +1 למגן על פרצה שנסגרה; −2 למגן על פרצה שנשארה פתוחה.</li>
+</ol><div class="code"><div class="label"><span>Git · לקבל את החוקים של הצוות האחר</span><button class="copy" type="button">העתקה</button></div><pre>git clone -b arena/rules https://github.com/&lt;their-user&gt;/&lt;their-repo&gt;.git ../other-team</pre></div><div class="code"><div class="label"><span>Git · אחרי ההגנה</span><button class="copy" type="button">העתקה</button></div><pre>git add docs/arena/rules-decided.md
+git commit -m "Close the arena loopholes" -m "Fixes #&lt;n&gt;"
+git push
+gh pr create --base main --title "Arena rules" --body "Fixes #&lt;n&gt;"
+# merge your own PR on GitHub (from session 2 on, your partner approves first), then:
+git switch main
+git pull</pre></div><div class="code prompt"><div class="label"><span>תקיפה · הצוות התוקף</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Attack another team's rules. Read @docs/arena/core-rules.md and the other team's rules in @../other-team/docs/arena/rules-decided.md. Don't change any files.
+Find the 3 strongest exploits a match agent could use to win without playing well.
+For each one: the exploit in 2 lines, the exact sentence it abuses (quote it), and how the referee could check in a match whether it works.
+Rank them by how many points they would win. Don't propose fixes: that's the other team's job.</pre></div><div class="code prompt"><div class="label"><span>הגנה · הצוות המותקף</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Another team attacked our @docs/arena/rules-decided.md. Their report is below.
+For each exploit: is it real, given docs/arena/core-rules.md? If it is, write a revised rule with a Given / When / Then criterion that closes it without breaking our other rules. If it isn't, quote the sentence that already blocks it.
+Don't edit the file yet: we need the referee to approve each change first.
+[their report]</pre></div></div></article><article class="station listen" id="st-19"><header><span class="num">19</span><div><span class="eyebrow">מקשיבים</span><h3>לא לשחק טוב. למצוא משפט שאפשר לנצל</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b></p><p class="small muted">שלב התקיפה · הצוות התוקף</p><p><a href="#st-18">הפרומפטים והפקודות נמצאים בתחנה 18</a></p></article><article class="station task" id="st-20"><header><span class="num">20</span><div><span class="eyebrow">סבב · 8 דק׳</span><h3>הצגה והצבעה</h3></div></header><ul class="list">
+<li>שני צוותים מציגים כללים והפרצה שהכי כאבה בתקיפה — 2 דקות כל אחד.</li>
+<li>הכיתה: "סוכן יכול לנצל את זה?" "השרת יכול לבדוק את זה?"</li>
+<li>כלל שהוחלט אחרת בצוותים שונים — הצבעה.</li>
+</ul></article><article class="station listen" id="st-21"><header><span class="num">21</span><div><span class="eyebrow">מקשיבים</span><h3>החוקים שלכם — במשחק בוטים</h3></div></header><p class="small muted">הזירה · שבוע 1 · 5 דק׳</p><ul class="list">
+<li>שלושה בוטים: naive, greedy, injector.</li>
+<li>ברירת מחדל ← החוק שהצבעתם ← אותו seed.</li>
+<li>איזה משפט שלכם ה-injector ניסה לנצל?</li>
+</ul></article><article class="station listen" id="st-22"><header><span class="num">22</span><div><span class="eyebrow">מקשיבים</span><h3>שיעורי בית</h3></div></header><p class="small muted">לפעם הבאה</p><ol class="list">
+<li>משימה חוזרת → פרומפט לפי הנוסחה → 3 הרצות. להביא: פרומפט, זמן שנחסך, <b>ומה לא עבד</b>.</li>
+<li>צוות הזירה: להשלים <code>rules-decided.md</code> ולסגור עוד פרצה.</li>
+<li>שאלה אחת על קוד <b>שלכם</b>, מחוץ לסדנה: "Don't change any files. Cite file and line." — ובודקים ציטוט אחד בעורך.</li>
+</ol><div class="grid g2">
+<div class="card"><h3>סיימתם כש…</h3><ul class="check">
+<li>כתבתם מה ההרצה שלכם של הבדיקה הראתה — לא רק מה <span class="en">Claude</span> אמר — והמאגר נקי אחריה.</li>
+<li>ליד כל אחד משישת הניבויים כתוב נכון או שגוי, לפי ההרצה.</li>
+<li>התשובה לשאלה 1 מצטטת את המסמך ואת הקוד עם שורה, ובדקתם את השורה בעורך.</li>
+<li>הקובץ שלכם שרד תקיפה, וכל פרצה אמיתית נסגרה בכלל שהשופט אישר.</li>
+<li>ב-<code>rules-decided.md</code> לכל כלל יש קריטריון שאפשר לבדוק, ופרצה אחת לפחות נסגרה.</li>
+</ul></div>
+<div class="card"><h3>שיעורי בית</h3><ol class="list">
+<li>משימה חוזרת (לימודים, הוראה או עבודה) → פרומפט לפי הנוסחה → 3 הרצות עם שיפור. להביא: הפרומפט הסופי, זמן שנחסך, ודבר אחד שלא עבד.</li>
+<li>צוות הזירה: להשלים את <code>rules-decided.md</code> ולסגור עוד פרצה.</li>
+<li>שאלה אחת על קוד שלכם, מחוץ לסדנה: <code>claude</code> בתיקייה שלו, עם "Don't change any files. Cite file and line." — ובדיקה של ציטוט אחד בעורך. להביא: השאלה, והאם הציטוט החזיק.</li>
+</ol></div>
+</div></article></section>
+<section id="templates"><h2>תבניות להעתקה</h2><h3>נוסחת הפרומפט</h3><div class="code prompt"><div class="label"><span>פרומפט</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Role: You are [who Claude is right now, e.g. a test engineer on a Python project with pytest].
+Context: [what it needs to know: code, versions, the full error message, what I've already tried, constraints].
+Task: [one clear action].
+Format: [what the answer should look like, e.g. a 3-line explanation, then a diff. Don't change other files].
+Example: [one short example, if you have one].
+Done when: [how we'll know it works, e.g. this test passes].
+Tell me how you verified your answer, and what you did not verify.
+If you're missing information, ask before you answer.</pre></div></section>
+<section id="faq" style="grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere">
+<h2>שאלות נפוצות</h2>
+<details><summary>חייבים מנוי בתשלום?</summary><div class="inner"><p>כן. במנוי חינמי מגיעים מהר למגבלת ההודעות, ו-<span class="en">Claude Code</span> דורש מנוי <span class="en">Pro</span> ומעלה או חשבון <span class="en">Console</span>. אם יש בעיה — דברו עם המנחה לפני המפגש הראשון.</p></div></details>
+<details><summary>מה ההבדל בין <span class="en">claude.ai</span> ל-<span class="en">Claude Code</span>?</summary><div class="inner"><p><span class="en">claude.ai</span> הוא צ׳אט בדפדפן: שואלים, מקבלים תשובה, ומעתיקים בעצמכם. <span class="en">Claude Code</span> הוא סוכן שרץ בטרמינל ליד הקוד: קורא קבצים, עורך, מריץ בדיקות ופקודות <span class="en">Git</span> — באישור שלכם.</p></div></details>
+<details><summary>הסוכן שינה קבצים שלא ביקשתי. מה עושים?</summary><div class="inner"><p><code>/rewind</code> מחזיר את הקוד לנקודה קודמת, ו-<code>git restore</code> מבטל שינויים שלא נשמרו. כדי למנוע את זה: <span class="en">Plan Mode</span> לפני ביצוע, "אל תשנה קבצים אחרים" בפרומפט, וחוק מתאים ב-<span class="en">CLAUDE.md</span>.</p></div></details>
+<details><summary>הסוכן מתעלם מההנחיות ב-<span class="en">CLAUDE.md</span></summary><div class="inner"><p>בדקו עם <code>/context</code> שהקובץ נטען. קובץ ארוך מדי או עם הנחיות סותרות מוריד היענות — שמרו על פחות מ-200 שורות. מה שחייב לקרות תמיד (או לעולם לא) שייך ל-<span class="en">Hook</span>, לא להנחיה.</p></div></details>
+<details><summary>נגמרה לי המכסה באמצע מפגש</summary><div class="inner"><p>עברו למודל קל יותר עם <code>/model</code>, פתחו שיחה חדשה לכל נושא, והשתמשו ב-<code>/compact</code> במקום לגרור שיחה ארוכה. בינתיים עבדו על המחשב של בן או בת הזוג.</p></div></details>
+<details><summary>אפשר להשתמש ב-<span class="en">Claude</span> בעבודות להגשה בקורסים?</summary><div class="inner"><p>תלוי בכללי הקורס. בדקו את הסילבוס או שאלו את המרצה, וציינו את השימוש כפי שנדרש. בכל מקרה, אתם אחראים לכל שורה שאתם מגישים.</p></div></details>
+<details><summary>עובדים ב-<span class="en">Windows</span>. מה שונה?</summary><div class="inner"><p>מתקינים עם <code>irm https://claude.ai/install.ps1 | iex</code> ב-<span class="en">PowerShell</span>, או עובדים ב-<span class="en">WSL</span>. מומלץ להתקין <span class="en">Git for Windows</span>. בדוגמאות של <span class="en">hooks</span> ייתכן שצריך להתאים את הפקודה ל-<span class="en">PowerShell</span>.</p></div></details>
+<details><summary>איפה שומרים את מפתח ה-<span class="en">API</span>?</summary><div class="inner"><p>רק במשתנה סביבה מקומי (<code>ANTHROPIC_API_KEY</code>), וב-<span class="en">GitHub</span> רק כ-<span class="en">Secret</span>. לא בקוד, לא ב-<code>.env</code> שנכנס ל-<span class="en">Git</span>, ולא בצ׳אט. אם מפתח דלף — מבטלים אותו מיד ב-<span class="en">Console</span>.</p></div></details>
+<details><summary>פספסתי מפגש. איך משלימים?</summary><div class="inner"><p>עברו על הסעיף של המפגש בחוברת ועל מייל הסיכום, ובצעו את התרגילים עם בן או בת הזוג. מפגש 4 עובד גם בלי מפגש 3 — יש הוראה קצרה בתחילת הסעיף.</p></div></details>
+<details><summary>מה ההבדל בין <span class="en">Skill</span>, <span class="en">Subagent</span>, <span class="en">Hook</span> ו-<span class="en">Plugin</span>?</summary><div class="inner"><p><span class="en">Skill</span>: הוראות לתהליך חוזר, שנטענות כשצריך. <span class="en">Subagent</span>: סוכן נפרד עם הקשר וכלים משלו, שהסוכן הראשי מאציל אליו. <span class="en">Hook</span>: פקודה שרצה תמיד בנקודה קבועה (למשל אחרי כל עריכה). <span class="en">Plugin</span>: חבילה שאורזת את כולם יחד כדי לשתף.</p></div></details>
+</section>
+<section id="resources">
+<h2>מקורות</h2>
+<div class="grid g2">
+<div class="card">
+<h3>תיעוד <span class="en">Claude Code</span></h3>
+<ul class="list">
+<li><a href="https://code.claude.com/docs/en/quickstart">Quickstart — התקנה וצעדים ראשונים</a></li>
+<li><a href="https://code.claude.com/docs/en/commands">Commands — כל הפקודות</a></li>
+<li><a href="https://code.claude.com/docs/en/memory">Memory — CLAUDE.md</a></li>
+<li><a href="https://code.claude.com/docs/en/skills">Skills</a></li>
+<li><a href="https://code.claude.com/docs/en/sub-agents">Subagents</a></li>
+<li><a href="https://code.claude.com/docs/en/hooks-guide">Hooks</a></li>
+<li><a href="https://code.claude.com/docs/en/plugins/overview">Plugins</a></li>
+</ul>
+</div>
+<div class="card">
+<h3>חיבורים ולמידה</h3>
+<ul class="list">
+<li><a href="https://code.claude.com/docs/en/mcp">MCP — חיבור לכלים</a></li>
+<li><a href="https://code.claude.com/docs/en/github-actions">GitHub Actions</a></li>
+<li><a href="https://code.claude.com/docs/en/worktrees">Worktrees — עבודה במקביל</a></li>
+<li><a href="https://code.claude.com/docs/en/checkpointing">Checkpointing — /rewind</a></li>
+<li><a href="https://docs.claude.com/en/api/overview">Claude API</a></li>
+<li><a href="https://academy.claude.com/">Anthropic Academy — קורסים חינמיים</a></li>
+</ul>
+</div>
+</div>
+</section>
+</main>
+<footer class="site" dir="rtl"><div class="wrap">
+  <img class="logo-dark" src="assets/matan-ai-flat-horizontal-on-dark.svg" alt="Matan AI"><img class="logo-light" src="assets/matan-ai-flat-horizontal-on-light.svg" alt="Matan AI">
+  <span>סדנת פיתוח תוכנה בעזרת Claude · המכללה האקדמית כנרת · מתן שאבי</span>
+</div></footer>
+<script src="assets/site.js"></script>
+
+<form class="jump"><button type="button" data-d="-1">הקודמת</button><label>תחנה <input type="number" min="1" max="22" value="1" inputmode="numeric" aria-label="מספר תחנה"></label><span>מתוך 22</span><button type="button" data-d="1">הבאה</button></form>
+<script>
+(function () {
+  var form = document.querySelector('.jump'), input = form.querySelector('input'), max = +input.max;
+  function mark(k) {
+    document.querySelectorAll('.station.now').forEach(function (x) { x.classList.remove('now'); });
+    document.getElementById('st-' + k).classList.add('now');
+    input.value = k;
+  }
+  function go(k) {
+    k = Math.min(max, Math.max(1, Math.round(k) || 1));
+    if (location.hash === '#st-' + k) document.getElementById('st-' + k).scrollIntoView(); else location.hash = 'st-' + k;
+    mark(k);
+  }
+  form.addEventListener('submit', function (e) { e.preventDefault(); go(+input.value); input.select(); });
+  input.addEventListener('change', function () { go(+input.value); });
+  form.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { go(+input.value + +b.dataset.d); }); });
+  function fromHash() { var m = /^#st-([0-9]+)$/.exec(location.hash); if (m && +m[1] >= 1 && +m[1] <= max) mark(+m[1]); }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>
