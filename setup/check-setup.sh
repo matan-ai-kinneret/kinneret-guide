@@ -5,7 +5,7 @@
 #   bash setup/check-setup.sh ../roombook-py           step 2: the computer and your repo (or ../roombook-ts)
 #   bash setup/check-setup.sh ../roombook-py --report  step 3: the same, and write setup-report.txt into your repo
 #
-# Run it in Git Bash (Windows) or Terminal (Mac/Linux), from the kinneret-guide folder.
+# Run it in Git Bash, from the kinneret-guide folder.
 COURSE_ORG="matan-ai-kinneret"
 repo=""
 report=0
@@ -52,7 +52,7 @@ if ! have gh; then bad "GitHub CLI (gh) not found" "README.md, part 1, then open
 elif ! gh auth status --hostname github.com >/dev/null 2>&1; then bad "gh is not signed in to GitHub" "gh auth login"
 else ok "gh is signed in to GitHub"; fi
 if have code; then ok "VS Code: $(ver code --version)"
-else bad "the code command was not found" "install VS Code and open a NEW terminal (Mac: Command Palette, Install 'code' command in PATH)"; fi
+else bad "the code command was not found" "install VS Code and open a NEW terminal"; fi
 if have claude; then
   ok "Claude Code: $(ver claude --version)"
   if claude auth status >/dev/null 2>&1; then ok "Claude Code is signed in"
@@ -67,9 +67,9 @@ done
 if [ -n "$py" ]; then
   ok "$(ver "$py" --version) (command: $py)"
   if "$py" -c 'import venv, ensurepip' >/dev/null 2>&1; then ok "Python venv and pip are available"
-  else bad "Python has no venv or pip" "reinstall Python from python.org (Linux: install python3-venv)"; fi
+  else bad "Python has no venv or pip" "reinstall Python from python.org"; fi
 else
-  bad "Python 3.11 or newer not found" "README.md, part 1; on Windows tick 'Add python.exe to PATH', then open a NEW terminal"
+  bad "Python 3.11 or newer not found" "README.md, part 1; tick 'Add python.exe to PATH', then open a NEW terminal"
 fi
 
 check_node() {

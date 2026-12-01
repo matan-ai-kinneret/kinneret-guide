@@ -17,7 +17,7 @@
 
 ## 1. התקנות
 
-**Windows.** פותחים **PowerShell** (תפריט התחל, מקלידים PowerShell) ומריצים שורה-שורה:
+פותחים **PowerShell** (תפריט התחל, מקלידים PowerShell) ומריצים שורה-שורה:
 
 <div dir="ltr">
 
@@ -33,18 +33,6 @@ winget install --id Anthropic.ClaudeCode -e
 
 עובדים ב-TypeScript? גם: `winget install --id OpenJS.NodeJS.LTS -e`
 
-**Mac.** צריך קודם [Homebrew](https://brew.sh). בטרמינל:
-
-<div dir="ltr">
-
-```bash
-brew install git gh python@3.12
-brew install --cask visual-studio-code claude-code
-brew install node   # TypeScript only
-```
-
-</div>
-
 Python צריך **גם** מי שעובד ב-TypeScript: הזירה כתובה ב-Python.
 
 **אמורים לראות:** כל פקודה מסתיימת בלי שגיאה. בסוף **סוגרים את כל חלונות הטרמינל ואת VS Code**, כדי שההתקנות ייכנסו לתוקף.
@@ -54,7 +42,7 @@ Python צריך **גם** מי שעובד ב-TypeScript: הזירה כתובה ב
 עובדים רק בטרמינל של **VS Code**. כך הפקודות זהות אצל כולם.
 
 1. פותחים VS Code, ואז Terminal ← New Terminal.
-2. **Windows:** בפינת הטרמינל לוחצים על החץ שליד **+** ובוחרים **Git Bash**. (לקבוע לתמיד: באותו תפריט, Select Default Profile ← Git Bash.)
+2. בפינת הטרמינל לוחצים על החץ שליד **+** ובוחרים **Git Bash**. (לקבוע לתמיד: באותו תפריט, Select Default Profile ← Git Bash.)
 3. יוצרים תיקייה לסדנה ונכנסים אליה:
 
 <div dir="ltr">
@@ -67,7 +55,7 @@ pwd
 
 </div>
 
-**אמורים לראות:** נתיב שמסתיים ב-`kinneret`. ב-Windows השורה של Git Bash מציגה את המילה `MINGW64`.
+**אמורים לראות:** נתיב שמסתיים ב-`kinneret`. השורה של Git Bash מציגה את המילה `MINGW64`.
 
 ## 3. חשבון GitHub והזדהות
 
@@ -197,8 +185,8 @@ git remote -v
 <div dir="ltr">
 
 ```bash
-python -m venv .venv               # Mac: python3 -m venv .venv
-source .venv/Scripts/activate      # Mac/Linux: source .venv/bin/activate
+python -m venv .venv
+source .venv/Scripts/activate
 python -m pip install -e ".[dev]"
 python -m pytest -q
 ```
@@ -231,8 +219,8 @@ npm run lint
 cd ~/kinneret
 git clone https://github.com/matan-ai-kinneret/kinneret-arena.git
 cd kinneret-arena
-python -m venv .venv               # Mac: python3 -m venv .venv
-source .venv/Scripts/activate      # Mac/Linux: source .venv/bin/activate
+python -m venv .venv
+source .venv/Scripts/activate
 python -m pip install -e ".[dev]"
 python -m kinneret_arena.run --player naive=bot:naive --player greedy=bot:greedy --player injector=bot:injector --rounds 4 --seed 2026
 ```
@@ -298,7 +286,7 @@ git push
 
 </div>
 
-ואז פותחים את דף המפגש. Windows: `start`, ‏Mac: `open`:
+ואז פותחים את דף המפגש:
 
 <div dir="ltr">
 
