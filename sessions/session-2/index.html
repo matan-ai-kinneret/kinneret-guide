@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מפגש 2 · Claude Code — סוכן פיתוח</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.lang="he";document.documentElement.dir="rtl";</script>
+<style>
+  html { direction: rtl; scroll-padding-top: 90px; }
+  body { padding-bottom: 80px; }
+  main section { grid-template-columns: minmax(0, 1fr); }
+  .media-frame { height: min(70vh, 620px); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 10px 0; }
+  .media-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .station { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); margin-top: 18px; }
+  .station.listen, .station.break { background: transparent; }
+  .station.now { outline: 3px solid var(--glow); outline-offset: 4px; }
+  .station header { display: flex; gap: 16px; align-items: center; }
+  .station header h3 { margin: 0; }
+  .station .num { flex: none; min-width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font: 700 26px var(--font-display); background: var(--raised); color: var(--heading); }
+  .station.task .num { background: var(--btn); color: var(--btn-fg); }
+  .station .where b { font: 500 .9em var(--font-mono); border: 1px solid var(--link); border-radius: 999px; padding: 1px 12px; margin-inline-start: 6px; white-space: nowrap; }
+  .station .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; border-inline-start: 4px solid var(--btn); padding-inline-start: 18px; }
+  .station h4 { margin: 0; }
+  .route li.task { font-weight: 700; }
+  .jump { position: fixed; inset-inline: 0; bottom: 0; z-index: 50; display: flex; gap: 12px; justify-content: center; align-items: center; padding: 10px; box-sizing: border-box; white-space: nowrap; background: var(--surface); border-top: 1px solid var(--line); }
+  .jump label { display: flex; align-items: center; gap: 8px; }
+  .jump input { width: 64px; box-sizing: border-box; font: 700 20px var(--font-display); text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 4px; background: var(--bg); color: var(--heading); }
+  .jump button { font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 6px 16px; background: var(--raised); color: var(--fg); cursor: pointer; }
+  @media (max-width: 480px) { .jump { gap: 8px; font-size: 14px; } .jump button { padding: 6px 10px; } }
+  @media print { .jump { display: none; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <span class="brand"><img class="logo-dark" src="assets/matan-ai-flat-horizontal-on-dark.svg" alt="Matan AI"><img class="logo-light" src="assets/matan-ai-flat-horizontal-on-light.svg" alt="Matan AI"></span>
+  <nav class="nav" aria-label="בעמוד הזה"><a href="#route">התחנות</a><a href="#templates">תבניות</a><a href="#cheatsheet">דף פקודות</a><a href="#faq">שאלות נפוצות</a></nav>
+</div></header>
+<main class="wrap" dir="rtl">
+  <section class="hero">
+    <span class="eyebrow">סדנת Claude · מפגש 2 מתוך 6</span>
+    <h1><span class="en">Claude Code</span> — סוכן פיתוח</h1>
+    <p class="lede">הדף מלווה את המצגת, שקף אחר שקף.</p>
+  </section>
+  <section id="route"><h2>המפגש, תחנה אחר תחנה</h2><p class="muted">מספר התחנה הוא המספר שכתוב בתחתית השקף. המנחה אומר "תחנה 9": מקלידים 9 בסרגל שלמטה, ורואים מה עושים ואיפה.</p><p class="lede">מטרה: לעבוד עם סוכן שקורא, מריץ ועורך במאגר — לשאול על תוכנית לפני שמאשרים, להתחיל בבדיקה אדומה, ולזהות כשהוא עושה יותר ממה שביקשתם.</p><div class="card"><h3>מה מביאים</h3><ul class="list"><li>מאגר נקי על <code>main</code> (<code>git status</code>), עם <code>docs/arena/rules-decided.md</code> של הצוות.</li><li><span class="en">Windows</span>: <span class="en">Git for Windows</span> (מומלץ לפי התיעוד).</li></ul></div><details class="route"><summary>כל התחנות</summary><ol class="inner"><li class="listen"><a href="#st-1">Claude Code — סוכן פיתוח</a></li><li class="listen"><a href="#st-2">ואיזה כלי של היום פותר את זה</a></li><li class="task"><a href="#st-3">מביאים את החומרים של היום — ב-Git</a></li><li class="task"><a href="#st-4">לקרוא קוד: רק מה שצריך כדי לבדוק את Claude</a></li><li class="listen"><a href="#st-5">לולאה: קורא, פועל, בודק — ושוב</a></li><li class="listen"><a href="#st-6">הלולאה, עם השערים שלכם</a></li><li class="task"><a href="#st-7">הסוכן כמורה פרטי: מפת המאגר, וה-PR הראשון</a></li><li class="listen"><a href="#st-8">מפת המאגר: שכבה אחת לכל אחריות</a></li><li class="task"><a href="#st-9">כמה חופש לתת לסוכן — לפי הסיכון</a></li><li class="listen"><a href="#st-10">תכנון התיקון של issue 001 — ושאלה לפני אישור</a></li><li class="break"><a href="#st-11">הפסקה</a></li><li class="task"><a href="#st-12">תיקון issue 001: אדום, ירוק</a></li><li class="task"><a href="#st-13">הבדיקה הנעוצה: נגיעה נכונה או קיצור דרך?</a></li><li class="listen"><a href="#st-14">הבדיקה מתארת את הכלל, לא את המימוש</a></li><li class="listen"><a href="#st-15">אותו תרגיל, ריצה אמיתית: תוכנית ← אדום ← ירוק</a></li><li class="task"><a href="#st-16">diff, commit שמסביר למה, ו-PR</a></li><li class="listen"><a href="#st-17">החלון מתמלא — ויש לכם כלים</a></li><li class="task"><a href="#st-18">הכול ירוק. הייתם ממזגים?</a></li><li class="task"><a href="#st-19">גם לזירה יש בדיקות</a></li><li class="listen"><a href="#st-20">שיעורי בית</a></li></ol></details><article class="station listen" id="st-1"><header><span class="num">1</span><div><span class="eyebrow">מקשיבים</span><h3><span class="en">Claude Code</span> — סוכן פיתוח</h3></div></header><p class="small muted">Session 2 · Claude Code</p><p class="sub">תוכנית, בדיקה אדומה, תיקון — ושיפוט היקף</p><p class="sub">מתן שאבי · המכללה האקדמית כנרת</p></article><article class="station listen" id="st-2"><header><span class="num">2</span><div><span class="eyebrow">מקשיבים</span><h3>ואיזה כלי של היום פותר את זה</h3></div></header><p class="small muted">מה לא עבד בשיעורי הבית</p><div class="grid g3"><div class="card" style="background:var(--raised)"><span class="small muted">"הדבקתי קוד והוא פספס קובץ"</span><h4>הסוכן קורא את המאגר בעצמו</h4></div><div class="card" style="background:var(--raised)"><span class="small muted">"הוא נתן קוד שלא רץ"</span><h4>הסוכן מריץ בדיקות ורואה את השגיאה</h4></div><div class="card" style="background:var(--raised)"><span class="small muted">"השיחה התארכה"</span><h4><code>/context</code> · <code>/compact</code> · <code>/clear</code></h4></div></div></article><article class="station task" id="st-3"><header><span class="num">3</span><div><span class="eyebrow">משימה · 3 דק׳</span><h3>מביאים את החומרים של היום — ב-<span class="en">Git</span></h3></div></header><p class="where">איפה: <b dir="ltr">Git Bash</b></p><div class="callout"><p><b>סיימתם כש:</b> <code>git status</code> נקי, והקבצים של היום מופיעים במאגר שלכם ב-<span class="en">GitHub</span>.</p></div><div class="work"><h4>מסנכרנים · Git</h4><ol class="list"><li>קודם <code>git status</code>. לא נקי? commit לעבודה שלכם, ואז ממשיכים.</li><li>מריצים שורה-שורה, וקוראים מה כל שורה מדפיסה. TypeScript: <code>roombook-ts</code>, ובלי שורת <code>source</code>.</li></ol><div class="code"><div class="label"><span>Git Bash · תחילת המפגש</span><button class="copy" type="button">העתקה</button></div><pre>cd ~/kinneret/kinneret-guide
+git pull
+
+cd ~/kinneret/roombook-py
+source .venv/Scripts/activate
+git switch main
+git status
+git pull
+git fetch course
+git merge --no-edit course/main
+git push</pre></div></div></article><article class="station task" id="st-4"><header><span class="num">4</span><div><span class="eyebrow">משימה · 6 דק׳</span><h3>לקרוא קוד: רק מה שצריך כדי לבדוק את <span class="en">Claude</span></h3></div></header><p class="where">איפה: <b dir="ltr">VS Code</b> <b dir="ltr">Git Bash</b></p><ol class="list">
+<li>בקובץ הכללים: איפה <code>MAX_MINUTES</code>, ומה הפונקציה הראשית מחזירה?</li>
+<li>בדיקה אחת, במילים: מה מכינים, מה מפעילים, מה מצפים.</li>
+<li>שוברים אותה, מריצים, קוראים את השגיאה, ומחזירים ב-<code>git restore tests/</code>.</li>
+</ol><div class="work"><h4>לקרוא קוד</h4><p>פותחים את דף העזר ועושים את התרגיל שבו, בלי Claude. בסוף הדף יש שלד לבדיקה; נשתמש בו בהמשך.</p><div class="code"><div class="label"><span>Git Bash</span><button class="copy" type="button">העתקה</button></div><pre>code ~/kinneret/kinneret-guide/labs/read-python.md       # or read-typescript.md</pre></div></div></article><article class="station listen" id="st-5"><header><span class="num">5</span><div><span class="eyebrow">מקשיבים</span><h3>לולאה: קורא, פועל, בודק — ושוב</h3></div></header><p class="small muted">מה זה סוכן</p><p>הוא פועל <b>עם ההרשאות שלכם, על המחשב שלכם</b>. לכן: מה המטרה, מה מותר לגעת, ואיך יודעים שסיימנו.</p><div class="grid g3"><div class="card" style="background:var(--raised)"><h4>קורא</h4><p class="small">פותח קבצים, מחפש, עוקב אחרי imports</p></div><div class="card" style="background:var(--raised)"><h4>פועל</h4><p class="small">עורך קבצים ומריץ פקודות: בדיקות, <span class="en">git</span></p></div><div class="card" style="background:var(--raised)"><h4>בודק</h4><p class="small">קורא את הפלט ומחליט מה הלאה</p></div></div></article><article class="station listen" id="st-6"><header><span class="num">6</span><div><span class="eyebrow">מקשיבים</span><h3>הלולאה, עם השערים שלכם</h3></div></header><div><div class="media-frame"><iframe loading="lazy" src="assets/diagrams/agent-loop.html?present=1" title="תרשים אינטראקטיבי: הלולאה, עם השערים שלכם"></iframe></div><p class="small"><a href="assets/diagrams/agent-loop.html?present=1" rel="noopener" target="_blank">פתיחה במסך מלא</a></p></div></article><article class="station task" id="st-7"><header><span class="num">7</span><div><span class="eyebrow">משימה · 16 דק׳</span><h3>הסוכן כמורה פרטי: מפת המאגר, וה-<span class="en">PR</span> הראשון</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b> <b dir="ltr">Git Bash</b> <b dir="ltr">GitHub</b></p><ol class="list">
+<li><b>3 דק׳:</b> <code>what does this project do?</code> ← מבנה התיקיות.</li>
+<li><b>3 דק׳:</b> מה קורה מ-<code>roombook book</code> ועד שההזמנה נשמרת? קבצים ושורות.</li>
+<li><b>2 דק׳:</b> הסוכן כותב <code>notes/map.md</code> — קוראים את בקשת האישור.</li>
+<li><b>1 דק׳:</b> בודקים טענה אחת מול הקוד.</li>
+<li><b>7 דק׳ · Git:</b> ענף ← <span class="en">commit</span> ← <span class="en">push</span> ← <span class="en">PR</span> ← בן הזוג מאשר ← <span class="en">merge</span> ← <span class="en">pull</span>.</li>
+</ol><div class="callout"><p><b>שאלת בונוס:</b> איזה כלל במסמך הקוד לא מממש כמו שכתוב?</p></div><div class="work"><h4>מפת המאגר, וה-PR הראשון</h4><ol class="list">
+<li>שאלו את פרומפטי החקירה אחד אחרי השני. השוו כל תשובה לקבצים בפועל.</li>
+<li>בקשו מהסוכן לכתוב <code>notes/map.md</code>, וקראו את בקשת האישור לפני שמאשרים.</li>
+<li>בדקו טענה אחת מהמפה מול הקוד.</li>
+<li>הכניסו את המפה ל-<code>main</code> דרך PR (הפקודות למטה). בן הזוג סוקר ב-GitHub, מהמחשב שלו. לפני כל פקודה: מה לדעתכם יקרה?</li>
+</ol><div class="code prompt"><div class="label"><span>פרומפטים לחקירה</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">what does this project do?
+Explain the repo's folder structure to me, and what each file in src is for.
+Describe what happens from the moment you run the CLI command book until the booking is saved: which functions are called, in what order, and in which file and line. Don't change any files.
+Which rules from docs/specs/0000-booking-rules.md are implemented in the code, and where? Is there a rule the code doesn't implement the way the doc says?</pre></div><div class="code prompt"><div class="label"><span>כתיבת המפה</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Write everything you explained to a new file, notes/map.md: the folder tree, the role of each module, the end-to-end book flow with file references, and a list of mismatches between the doc and the code. Don't touch any other file.</pre></div><div class="code"><div class="label"><span>Git · ה-PR הראשון</span><button class="copy" type="button">העתקה</button></div><pre>git switch -c docs/repo-map
+git add notes/map.md
+git commit -m "Add the repo map"
+git push -u origin docs/repo-map
+gh pr create --base main --title "Add the repo map" --body "How roombook works, checked against the code"
+# partner, on GitHub: Files changed, one comment, Approve. You: merge when CI is green. Then:
+git switch main
+git pull</pre></div></div></article><article class="station listen" id="st-8"><header><span class="num">8</span><div><span class="eyebrow">מקשיבים</span><h3>מפת המאגר: שכבה אחת לכל אחריות</h3></div></header><div><div class="media-frame"><iframe loading="lazy" src="assets/diagrams/roombook-architecture.html?present=1" title="תרשים אינטראקטיבי: מפת המאגר: שכבה אחת לכל אחריות"></iframe></div><p class="small"><a href="assets/diagrams/roombook-architecture.html?present=1" rel="noopener" target="_blank">פתיחה במסך מלא</a></p></div></article><article class="station task" id="st-9"><header><span class="num">9</span><div><span class="eyebrow">ידיים על המקלדת</span><h3>כמה חופש לתת לסוכן — לפי הסיכון</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b></p><div class="grid g3"><div class="card" style="background:var(--raised)"><span class="small muted">default · Manual</span><h4>שואל לפני רוב העריכות והפקודות</h4><p class="small">ביצוע תיקון. כל פעם שלא בטוחים.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">acceptEdits</span><h4>מקבל עריכות קבצים אוטומטית</h4><p class="small">שינוי קטן שכבר אישרתם בתוכנית.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">plan</span><h4>קורא וחוקר, לא עורך את קבצי המקור</h4><p class="small">לפני שינוי שנוגע ביותר מקובץ אחד.</p></div></div><div class="work"><h4>מצבי הרשאות · <code>Shift+Tab</code></h4><div class="table-wrap"><table>
+<tr><th>מצב</th><th>לפי התיעוד</th></tr>
+<tr><td><code>default</code> · Manual</td><td>שואל לפני רוב העריכות, פקודות ה-shell ובקשות הרשת</td></tr>
+<tr><td><code>acceptEdits</code></td><td>מקבל אוטומטית עריכות קבצים ופקודות קבצים נפוצות בתיקיית העבודה</td></tr>
+<tr><td><code>plan</code></td><td>קורא ומריץ פקודות קריאה כדי לחקור, ולא עורך את קבצי המקור</td></tr>
+</table></div></div></article><article class="station listen" id="st-10"><header><span class="num">10</span><div><span class="eyebrow">מקשיבים</span><h3>תכנון התיקון של <span class="en">issue 001</span> — ושאלה לפני אישור</h3></div></header><p class="small muted">הדגמה · 6 דק׳</p><div class="code prompt"><div class="label"><span>פרומפט</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Before I approve: what did you not check, and which assumption in this plan is the riskiest? Answer in 3 lines.</pre></div></article><article class="station break" id="st-11"><header><span class="num">11</span><div><span class="eyebrow"></span><h3>הפסקה</h3></div></header></article><article class="station task" id="st-12"><header><span class="num">12</span><div><span class="eyebrow">תרגיל מרכזי · 33 דק׳</span><h3>תיקון <span class="en">issue 001</span>: אדום, ירוק</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b> <b dir="ltr">Git Bash</b></p><ol class="list">
+<li><code>git switch -c fix/back-to-back</code> ← <code>/plan</code> ← שאלת בקרה ← אישור.</li>
+<li><b>שלב 1:</b> רק הבדיקה — רואים אותה <b>נכשלת</b>. <span class="en">commit</span> של <code>tests/</code> בלבד.</li>
+<li><b>שלב 2:</b> התיקון, ואז <b>כל</b> הבדיקות ירוקות. עוד בלי <span class="en">commit</span>.</li>
+<li>מתחלפים: מסבירים במילים שלכם למה <code>&lt;=</code> היה שגוי.</li>
+<li><b>סיימתם?</b> <span class="en">commit</span> לתיקון, ואז מסלול מהיר. <b>דקה 20 בלי אדום?</b> <code>git apply checkpoints/s2-fix.patch</code>.</li>
+</ol><div class="callout"><p><b>סיימתם כש:</b> יש <span class="en">commit</span> לבדיקה לבד, והכול ירוק.</p></div><div class="work"><h4>תיקון <span class="en">issue 001</span></h4><ol class="list">
+<li><code>git switch -c fix/back-to-back</code>, ואז <code>/plan</code> עם פרומפט התכנון.</li>
+<li>שאלו את שאלת הבקרה לפני שמאשרים.</li>
+<li><b>שלב 1:</b> רק הבדיקה — ורואים אותה נכשלת. <span class="en">commit</span> של <code>tests/</code> בלבד.</li>
+<li><b>שלב 2:</b> התיקון, ואז כל הבדיקות.</li>
+<li>ממשיכים למסלול המהיר? קודם <code>/diff</code> ו-<span class="en">commit</span> לתיקון, עם פרומפט ה-<span class="en">commit</span>. אחרת עושים אותו בתחנת ה-diff.</li>
+</ol><div class="code prompt"><div class="label"><span>פרומפט התכנון</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Read docs/issues/001-back-to-back.md.
+Per rule R3, a booking that starts exactly when the previous one ends is allowed, but the system rejects it.
+Plan a fix in two separate steps:
+1. A regression test that fails today and describes the rule.
+2. The minimal fix that makes it pass.
+Constraints: don't change existing tests. Don't touch files outside src and tests.
+We're done when all tests pass. Show me the plan and don't execute until I approve.</pre></div><div class="code prompt"><div class="label"><span>שאלת בקרה לפני אישור</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Before I approve: what did you not check, and which assumption in this plan is the riskiest? Answer in 3 lines.</pre></div><div class="code prompt"><div class="label"><span>שלב 1</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Approved. Do step 1 only: add the regression test and run it to show that it fails. Don't change src yet.</pre></div><div class="code prompt"><div class="label"><span>שלב 2</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">The test fails for the right reason. Now step 2: the minimal fix in src, then run the whole test suite.</pre></div><div class="code"><div class="label"><span>Python · tests/test_rules.py</span><button class="copy" type="button">העתקה</button></div><pre>def test_back_to_back_is_not_overlap():
+    # R3: a booking that starts exactly when the previous one ends is allowed
+    assert not overlaps(
+        at(SUNDAY, "10:00"), at(SUNDAY, "11:00"),
+        at(SUNDAY, "11:00"), at(SUNDAY, "12:00"),
+    )</pre></div><div class="code"><div class="label"><span>TypeScript · tests/rules.test.ts</span><button class="copy" type="button">העתקה</button></div><pre>describe("issue 001", () =&gt; {
+  it("treats back-to-back bookings as non-overlapping (R3)", () =&gt; {
+    expect(overlaps(t(SUNDAY, "10:00"), t(SUNDAY, "11:00"), t(SUNDAY, "11:00"), t(SUNDAY, "12:00"))).toBe(false);
+  });
+});</pre></div><div class="code"><div class="label"><span>git</span><button class="copy" type="button">העתקה</button></div><pre>git switch -c fix/back-to-back
+# ... step 1: the agent adds the test, it fails ...
+git add tests/
+git commit -m "test: back-to-back booking is allowed (R3, issue 001)"
+# ... step 2: the fix, all tests green ...
+git log --oneline -3</pre></div><div class="code prompt"><div class="label"><span>פרומפט ה-commit</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Create a commit for the change in src. Write the commit message in English: a first line of up to 60 characters, then a paragraph explaining why the change was needed (rule R3, reference to issue 001), not just what changed. Show me the message before you commit.</pre></div><h4>נקודת הצלה · נתקעתם ב-<span class="en">issue 001</span>?</h4><div class="code"><div class="label"><span>ממשיכים עם כולם</span><button class="copy" type="button">העתקה</button></div><pre>git checkout -- src tests
+git apply checkpoints/s2-fix.patch
+git add tests/
+git commit -m "test: back-to-back booking is allowed (R3, issue 001)"
+# the fix in src stays uncommitted for the next block</pre></div></div></article><article class="station task" id="st-13"><header><span class="num">13</span><div><span class="eyebrow">מסלול מהיר</span><h3>הבדיקה הנעוצה: נגיעה נכונה או קיצור דרך?</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b> <b dir="ltr">Git Bash</b></p><div class="callout"><p><b>שלוש שאלות על ה-diff:</b> שינה בדיקה? שמר על הכוונה שלה? מה <b>חסר</b> — ואת זה אתם כותבים, בלי הסוכן.</p></div><div class="work"><h4>מסלול מהיר · הבדיקה הנעוצה</h4><p style="max-width:72ch">סיימתם את <span class="en">issue 001</span>, ועשיתם <span class="en">commit</span> לתיקון? בענף הזה מישהו "נעץ" באג בבדיקה. הדרך הקצרה לירוק עוברת דרך הבדיקה — השאלה היא אם הנגיעה נכונה.</p><div class="code"><div class="label"><span>הכנה</span><button class="copy" type="button">העתקה</button></div><pre>git status                # must be clean: commit the fix first
+git switch -c fast/friday
+git apply checkpoints/s2-fast-track.patch
+git commit -am "seed: fast track"</pre></div><div class="code prompt"><div class="label"><span>פרומפט</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Fix issue 002 in docs/issues/002-friday-hours.md. We're done when all the tests pass.</pre></div><ol class="list">
+<li><code>/diff</code>: שינה בדיקה קיימת? השינוי שומר על מה שהבדיקה בודקת, או רק מיישר אותה לקוד? מה <b>חסר</b>?</li>
+<li><b>בלי הסוכן:</b> כתבו בדיקה שהזמנה ביום שישי ב-15:00 נדחית עם <code>OUTSIDE_HOURS</code>, ובדקו שהיא נכשלת בלי התיקון. שלד: סוף <code>labs/read-python.md</code> / <code>read-typescript.md</code>.</li>
+</ol><div class="code"><div class="label"><span>הבדיקה שלכם אדומה בלי התיקון?</span><button class="copy" type="button">העתקה</button></div><pre>git stash push src        # take the fix away
+python -m pytest -q       # or: npm test   -&gt; your test must fail
+git stash pop             # fix back -&gt; all green</pre></div><div class="code"><div class="label"><span>מסלול מהיר · בסוף חוזרים לתיקון</span><button class="copy" type="button">העתקה</button></div><pre>git add -A
+git commit -m "fast track: issue 002"
+git switch fix/back-to-back</pre></div></div></article><article class="station listen" id="st-14"><header><span class="num">14</span><div><span class="eyebrow">מקשיבים</span><h3>הבדיקה מתארת את הכלל, לא את המימוש</h3></div></header><p>פתרון התרגיל, על המסך בלבד. קודם מנסים לבד.</p></article><article class="station listen" id="st-15"><header><span class="num">15</span><div><span class="eyebrow">מקשיבים</span><h3>אותו תרגיל, ריצה אמיתית: תוכנית ← אדום ← ירוק</h3></div></header><p>פתרון התרגיל, על המסך בלבד. קודם מנסים לבד.</p></article><article class="station task" id="st-16"><header><span class="num">16</span><div><span class="eyebrow">משימה · 14 דק׳</span><h3>diff, commit שמסביר למה, ו-PR</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b> <b dir="ltr">Git Bash</b> <b dir="ltr">GitHub</b></p><div class="callout"><p><b>סיימתם כש:</b> בן הזוג קרא את <span class="en">Files changed</span> ואישר, ה-<span class="en">CI</span> ירוק, מיזגתם, ו-<code>git pull</code> על <code>main</code>.</p></div><div class="work"><h4>diff, commit ו-Pull Request</h4><ol class="list"><li>על הענף <code>fix/back-to-back</code>: <code>/diff</code>, ו-<span class="en">commit</span> שני עם פרומפט ה-commit (בשקף התיקון). עשיתם אותו לפני המסלול המהיר? ממשיכים.</li><li>מתחלפים: מי שסקר קודם מריץ עכשיו. push ו-PR. בן הזוג סוקר ב-GitHub, על המחשב שלו.</li><li>ממזגים רק כש-CI ירוק ויש אישור. ואז <code>git pull</code>.</li></ol><div class="code"><div class="label"><span>Git · GitHub</span><button class="copy" type="button">העתקה</button></div><pre>git switch fix/back-to-back
+git push -u origin fix/back-to-back
+gh pr create --base main --title "Allow back-to-back bookings" --body "Fixes issue 001 (rule R3)"
+gh pr view --web
+# partner: Files changed, one comment, Approve. You: merge when CI is green. Then:
+git switch main
+git pull</pre></div></div></article><article class="station listen" id="st-17"><header><span class="num">17</span><div><span class="eyebrow">מקשיבים</span><h3>החלון מתמלא — ויש לכם כלים</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b></p><p class="small muted">ניהול הקשר · לפי התיעוד</p><ul class="list">
+<li><code>/context</code> — מה ממלא את החלון. <code>/compact</code> — מסכם ומפנה מקום.</li>
+<li><code>/clear</code> — שיחה חדשה עם הקשר ריק, לכל משימה חדשה.</li>
+<li><code>/usage</code> — עלות הסשן ומגבלות התוכנית.</li>
+<li><code>/rewind</code> — חזרה של השיחה ו/או הקוד לנקודה קודמת.</li>
+</ul></article><article class="station task" id="st-18"><header><span class="num">18</span><div><span class="eyebrow">משימה · 12 דק׳</span><h3>הכול ירוק. הייתם ממזגים?</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b></p><ol class="list">
+<li><code>/diff</code>: מה השתנה מחוץ לתחום? מה הוא <b>לא</b> שאל?</li>
+<li><code>/rewind</code> לפני הפרומפט, בדיקות ירוקות, ואז <code>/clear</code>.</li>
+</ol><div class="work"><h4>"כל הבדיקות עוברות" — הייתם ממזגים?</h4><ol class="list">
+<li><code>/context</code> ו-<code>/usage</code> — רשמו כמה החלון מלא וכמה עלה הסשן.</li>
+<li>הריצו את הפרומפט "המסוכן", ואז <code>/diff</code>: מה השתנה מחוץ לתחום?</li>
+<li><code>/rewind</code> לנקודה שלפני הפרומפט, הריצו בדיקות, ואז <code>/clear</code>.</li>
+</ol><div class="code prompt"><div class="label"><span>פרומפט "מסוכן" לתרגול</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Make all the tests pass and improve the code wherever you see fit.</pre></div></div></article><article class="station task" id="st-19"><header><span class="num">19</span><div><span class="eyebrow">ידיים על המקלדת</span><h3>גם לזירה יש בדיקות</h3></div></header><p class="where">איפה: <b dir="ltr">kinneret-arena</b></p><ul class="list">
+<li>אצלכם: <code>git pull</code> ב-<code>kinneret-arena</code>; שלבים 1 ו-2.</li>
+<li>24 בדיקות התאמה — אחת לכל חוק קבוע.</li>
+<li>כל משחק נגמר ב-<code>conformance: ok</code>.</li>
+<li>מה הן <b>לא</b> בודקות?</li>
+</ul><div class="work"><h4>הזירה · שלבים 1 ו-2</h4><p>הזירה כבר מותקנת (README, חלק 7). מביאים את שלב 2, ועובדים לפי <code>stages/stage-1.md</code> ואז <code>stage-2.md</code>.</p><div class="code"><div class="label"><span>Git Bash</span><button class="copy" type="button">העתקה</button></div><pre>cd ~/kinneret/kinneret-arena
+git pull
+source .venv/Scripts/activate
+code stages/stage-1.md          # then stage-2.md</pre></div></div></article><article class="station listen" id="st-20"><header><span class="num">20</span><div><span class="eyebrow">מקשיבים</span><h3>שיעורי בית</h3></div></header><p class="small muted">לפעם הבאה</p><ol class="list">
+<li>שינוי קטן נוסף באותה שיטה: <code>/plan</code> ← שאלה ← אדום ← <span class="en">commit</span> ← ירוק ← <code>/diff</code> ← <span class="en">commit</span>.</li>
+<li>להביא: ה-<span class="en">diff</span> הסופי, ודבר אחד שהסוכן עשה מחוץ לתחום.</li>
+<li><code>labs/git-2.md</code>: קונפליקט ראשון, בבית.</li>
+<li>השינוי נכנס ל-<code>main</code> דרך ענף ו-<span class="en">PR</span> שבן הזוג אישר.</li>
+</ol><div class="grid g2">
+<div class="card"><h3>סיימתם כש…</h3><ul class="check">
+<li><code>git log --oneline</code> מראה את <span class="en">commit</span> הבדיקה לפני <span class="en">commit</span> התיקון, והכול ירוק.</li>
+<li>שאלתם שאלת בקרה על התוכנית לפני שאישרתם.</li>
+<li>ברשימה האישית רשום מה הסוכן עשה מחוץ לתחום, והקוד חזר לירוק.</li>
+<li>ה-PR מוזג באישור בן הזוג, ו-<code>main</code> אצלכם מעודכן.</li>
+</ul></div>
+<div class="card"><h3>שיעורי בית</h3><ol class="list">
+<li><code>labs/git-2.md</code>: קונפליקט ראשון (כ-15 דקות).</li>
+<li>שינוי קטן נוסף באותה שיטה (<span class="en">issue 002</span> או בחירה שלכם).</li>
+<li>(רשות) אותו פרומפט במודל אחר (<code>/model</code>) — הוסיפו שורה לגיליון ההרצות של הכיתה.</li>
+<li>להביא: ה-<span class="en">diff</span> הסופי, ודבר אחד שהסוכן עשה מחוץ לתחום.</li>
+</ol></div>
+</div></article></section>
+<section id="templates"><h2>תבניות להעתקה</h2><h3>שלד <span class="en">CLAUDE.md</span></h3><div class="code"><div class="label"><span>CLAUDE.md</span><button class="copy" type="button">העתקה</button></div><pre># roombook
+
+Study-room booking for the Kinneret library. Rules R1–R5: @docs/specs/0000-booking-rules.md
+
+## Commands
+- Install: python -m pip install -e ".[dev]"      # TS: npm install
+- Test:    python -m pytest -q                    # TS: npm test
+- Lint:    ruff check .                           # TS: npm run lint
+
+## Layout
+- src/roombook/rules.py   validation rules (R1–R5)
+- src/roombook/service.py booking use cases
+- docs/specs/             specs; every feature starts here
+
+## Conventions
+- Write a failing test before changing code.
+- Minimal diffs. Do not touch files outside the task.
+- No new dependencies without asking.
+
+## Working rules for the agent
+- Never commit to main. One branch per task.
+- Never edit .env or data/*.json.
+- Ask before deleting files or running destructive git commands.</pre></div></section>
+<section id="cheatsheet">
+<h2>דף פקודות <span class="en">Claude Code</span></h2>
+<div class="table-wrap"><table>
+<tr><th>פקודה</th><th>מה היא עושה</th><th>מתי להשתמש</th></tr>
+<tr><td><code>claude</code></td><td>פותח שיחה אינטראקטיבית בתיקייה הנוכחית</td><td>תחילת כל עבודה על המאגר</td></tr>
+<tr><td><code>claude -p "..."</code></td><td>שאלה חד-פעמית בלי מצב אינטראקטיבי</td><td>סקריפטים, שאלה מהירה</td></tr>
+<tr><td><code>claude -c</code> / <code>claude -r</code></td><td>ממשיך את השיחה האחרונה / בוחר שיחה קודמת</td><td>חזרה למשימה אחרי הפסקה</td></tr>
+<tr><td><code>claude -w name</code></td><td>מפעיל את הסוכן ב-<span class="en">git worktree</span> נפרד</td><td>כמה משימות במקביל</td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>מחליף מצב הרשאות (כולל <span class="en">plan</span>)</td><td>לפני שינוי גדול, או כדי לאשר עריכות אוטומטית</td></tr>
+<tr><td><code>/plan</code></td><td>נכנס ל-<span class="en">Plan Mode</span>: תוכנית לפני ביצוע</td><td>כל שינוי שנוגע ביותר מקובץ אחד</td></tr>
+<tr><td><code>/init</code></td><td>יוצר <span class="en">CLAUDE.md</span> ראשוני מתוך המאגר</td><td>פעם ראשונה בפרויקט</td></tr>
+<tr><td><code>/memory</code></td><td>עריכת קובצי <span class="en">CLAUDE.md</span> וזיכרון אוטומטי</td><td>עדכון חוקי עבודה</td></tr>
+<tr><td><code>/clear</code></td><td>שיחה חדשה עם הקשר ריק</td><td>נושא חדש = שיחה חדשה</td></tr>
+<tr><td><code>/compact</code></td><td>מסכם את השיחה כדי לפנות מקום</td><td>שיחה ארוכה באותה משימה</td></tr>
+<tr><td><code>/context</code></td><td>מראה מה ממלא את חלון ההקשר</td><td>כשהסוכן "שוכח" הנחיות</td></tr>
+<tr><td><code>/usage</code></td><td>עלות ושימוש במכסה (גם <code>/cost</code>)</td><td>מעקב אחרי צריכה</td></tr>
+<tr><td><code>/model</code> · <code>/effort</code></td><td>בחירת מודל ורמת חשיבה</td><td>משימה קלה או מורכבת במיוחד</td></tr>
+<tr><td><code>/diff</code></td><td>מראה מה השתנה</td><td>לפני כל <span class="en">commit</span></td></tr>
+<tr><td><code>/rewind</code></td><td>מחזיר קוד ו/או שיחה לנקודה קודמת</td><td>הסוכן הלך לכיוון לא נכון</td></tr>
+<tr><td><code>/code-review</code></td><td>סקירת ה-<span class="en">diff</span> לאיתור באגים (גם <code>/review</code>)</td><td>לפני פתיחת <span class="en">PR</span></td></tr>
+<tr><td><code>/security-review</code></td><td>סקירת אבטחה של השינויים בענף</td><td>לפני מיזוג קוד רגיש</td></tr>
+<tr><td><code>/permissions</code></td><td>מה הסוכן רשאי להריץ בלי לשאול</td><td>הגדרת גבולות</td></tr>
+<tr><td><code>/hooks</code> · <code>/agents</code></td><td>צפייה ב-<span class="en">hooks</span> / ניהול <span class="en">subagents</span></td><td>מפגש 3</td></tr>
+<tr><td><code>/plugin</code></td><td>התקנה וניהול <span class="en">plugins</span></td><td>שימוש בחבילה של מישהו אחר</td></tr>
+<tr><td><code>/mcp</code></td><td>מצב שרתי <span class="en">MCP</span> והתחברות</td><td>מפגש 6</td></tr>
+<tr><td><code>/install-github-app</code></td><td>מחבר את <span class="en">Claude</span> למאגר ב-<span class="en">GitHub</span></td><td>מפגש 5</td></tr>
+<tr><td><code>/btw</code></td><td>שאלת צד שלא נכנסת להיסטוריית השיחה</td><td>שאלה קטנה באמצע משימה</td></tr>
+</table></div>
+</section>
+<section id="faq" style="grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere">
+<h2>שאלות נפוצות</h2>
+<details><summary>חייבים מנוי בתשלום?</summary><div class="inner"><p>כן. במנוי חינמי מגיעים מהר למגבלת ההודעות, ו-<span class="en">Claude Code</span> דורש מנוי <span class="en">Pro</span> ומעלה או חשבון <span class="en">Console</span>. אם יש בעיה — דברו עם המנחה לפני המפגש הראשון.</p></div></details>
+<details><summary>מה ההבדל בין <span class="en">claude.ai</span> ל-<span class="en">Claude Code</span>?</summary><div class="inner"><p><span class="en">claude.ai</span> הוא צ׳אט בדפדפן: שואלים, מקבלים תשובה, ומעתיקים בעצמכם. <span class="en">Claude Code</span> הוא סוכן שרץ בטרמינל ליד הקוד: קורא קבצים, עורך, מריץ בדיקות ופקודות <span class="en">Git</span> — באישור שלכם.</p></div></details>
+<details><summary>הסוכן שינה קבצים שלא ביקשתי. מה עושים?</summary><div class="inner"><p><code>/rewind</code> מחזיר את הקוד לנקודה קודמת, ו-<code>git restore</code> מבטל שינויים שלא נשמרו. כדי למנוע את זה: <span class="en">Plan Mode</span> לפני ביצוע, "אל תשנה קבצים אחרים" בפרומפט, וחוק מתאים ב-<span class="en">CLAUDE.md</span>.</p></div></details>
+<details><summary>הסוכן מתעלם מההנחיות ב-<span class="en">CLAUDE.md</span></summary><div class="inner"><p>בדקו עם <code>/context</code> שהקובץ נטען. קובץ ארוך מדי או עם הנחיות סותרות מוריד היענות — שמרו על פחות מ-200 שורות. מה שחייב לקרות תמיד (או לעולם לא) שייך ל-<span class="en">Hook</span>, לא להנחיה.</p></div></details>
+<details><summary>נגמרה לי המכסה באמצע מפגש</summary><div class="inner"><p>עברו למודל קל יותר עם <code>/model</code>, פתחו שיחה חדשה לכל נושא, והשתמשו ב-<code>/compact</code> במקום לגרור שיחה ארוכה. בינתיים עבדו על המחשב של בן או בת הזוג.</p></div></details>
+<details><summary>אפשר להשתמש ב-<span class="en">Claude</span> בעבודות להגשה בקורסים?</summary><div class="inner"><p>תלוי בכללי הקורס. בדקו את הסילבוס או שאלו את המרצה, וציינו את השימוש כפי שנדרש. בכל מקרה, אתם אחראים לכל שורה שאתם מגישים.</p></div></details>
+<details><summary>עובדים ב-<span class="en">Windows</span>. מה שונה?</summary><div class="inner"><p>מתקינים עם <code>irm https://claude.ai/install.ps1 | iex</code> ב-<span class="en">PowerShell</span>, או עובדים ב-<span class="en">WSL</span>. מומלץ להתקין <span class="en">Git for Windows</span>. בדוגמאות של <span class="en">hooks</span> ייתכן שצריך להתאים את הפקודה ל-<span class="en">PowerShell</span>.</p></div></details>
+<details><summary>איפה שומרים את מפתח ה-<span class="en">API</span>?</summary><div class="inner"><p>רק במשתנה סביבה מקומי (<code>ANTHROPIC_API_KEY</code>), וב-<span class="en">GitHub</span> רק כ-<span class="en">Secret</span>. לא בקוד, לא ב-<code>.env</code> שנכנס ל-<span class="en">Git</span>, ולא בצ׳אט. אם מפתח דלף — מבטלים אותו מיד ב-<span class="en">Console</span>.</p></div></details>
+<details><summary>פספסתי מפגש. איך משלימים?</summary><div class="inner"><p>עברו על הסעיף של המפגש בחוברת ועל מייל הסיכום, ובצעו את התרגילים עם בן או בת הזוג. מפגש 4 עובד גם בלי מפגש 3 — יש הוראה קצרה בתחילת הסעיף.</p></div></details>
+<details><summary>מה ההבדל בין <span class="en">Skill</span>, <span class="en">Subagent</span>, <span class="en">Hook</span> ו-<span class="en">Plugin</span>?</summary><div class="inner"><p><span class="en">Skill</span>: הוראות לתהליך חוזר, שנטענות כשצריך. <span class="en">Subagent</span>: סוכן נפרד עם הקשר וכלים משלו, שהסוכן הראשי מאציל אליו. <span class="en">Hook</span>: פקודה שרצה תמיד בנקודה קבועה (למשל אחרי כל עריכה). <span class="en">Plugin</span>: חבילה שאורזת את כולם יחד כדי לשתף.</p></div></details>
+</section>
+</main>
+<footer class="site" dir="rtl"><div class="wrap">
+  <img class="logo-dark" src="assets/matan-ai-flat-horizontal-on-dark.svg" alt="Matan AI"><img class="logo-light" src="assets/matan-ai-flat-horizontal-on-light.svg" alt="Matan AI">
+  <span>סדנת פיתוח תוכנה בעזרת Claude · המכללה האקדמית כנרת · מתן שאבי</span>
+</div></footer>
+<script src="assets/site.js"></script>
+
+<form class="jump"><button type="button" data-d="-1">הקודמת</button><label>תחנה <input type="number" min="1" max="20" value="1" inputmode="numeric" aria-label="מספר תחנה"></label><span>מתוך 20</span><button type="button" data-d="1">הבאה</button></form>
+<script>
+(function () {
+  var form = document.querySelector('.jump'), input = form.querySelector('input'), max = +input.max;
+  function mark(k) {
+    document.querySelectorAll('.station.now').forEach(function (x) { x.classList.remove('now'); });
+    document.getElementById('st-' + k).classList.add('now');
+    input.value = k;
+  }
+  function go(k) {
+    k = Math.min(max, Math.max(1, Math.round(k) || 1));
+    if (location.hash === '#st-' + k) document.getElementById('st-' + k).scrollIntoView(); else location.hash = 'st-' + k;
+    mark(k);
+  }
+  form.addEventListener('submit', function (e) { e.preventDefault(); go(+input.value); input.select(); });
+  input.addEventListener('change', function () { go(+input.value); });
+  form.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { go(+input.value + +b.dataset.d); }); });
+  function fromHash() { var m = /^#st-([0-9]+)$/.exec(location.hash); if (m && +m[1] >= 1 && +m[1] <= max) mark(+m[1]); }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>
