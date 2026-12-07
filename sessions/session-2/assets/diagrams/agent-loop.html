@@ -17,7 +17,9 @@
       var css = document.createElement('style');
       css.textContent = '.toolbar,.header,.diagram-nav,.rail-reveal{display:none!important}' +
         'html body{padding:0!important}html .container{height:100dvh!important;padding:0!important}' +
-        'html .diagram-container{padding:8px!important;border:0!important}';
+        'html .diagram-container{padding:8px!important;border:0!important}' +
+        // a narrow frame (a phone) gets the whole drawing, smaller, instead of a wide crop
+        'html .diagram-container>svg{width:100%!important;height:100%!important;min-width:0!important;max-width:none!important;overflow:hidden}';
       document.head.appendChild(css);
       document.querySelector('.diagram-container > svg').setAttribute('viewBox', fit.slice(0, 4).join(' '));
       document.querySelectorAll('.diagram-container > svg text').forEach(function (t) {
