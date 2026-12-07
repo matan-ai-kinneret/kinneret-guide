@@ -1,0 +1,33 @@
+name: Register my repo
+description: Tell the lecturer where your roombook repo is. One per student.
+title: "Register my repo"
+labels: ["register"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Write only what is asked: no full name, no email, no phone number.
+        Changed something? Edit this issue. Do not open a second one.
+  - type: input
+    id: repo
+    attributes:
+      label: Your repo
+      description: The address of YOUR roombook repo on GitHub (not the lecturer's).
+      placeholder: https://github.com/your-user/roombook-py
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Python
+        - TypeScript
+    validations:
+      required: true
+  - type: input
+    id: partner
+    attributes:
+      label: Your partner's GitHub user
+      description: Optional. Only the user name, for example octocat.
+      placeholder: octocat

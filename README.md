@@ -262,6 +262,18 @@ gh browse setup-report.txt
 
 בדוח יש רק גרסאות ו-OK או FAIL. אין בו שמות, מיילים או נתיבים. **אמורים לראות:** הדפדפן נפתח על הקובץ במאגר שלכם, ובו `result: READY`.
 
+עכשיו **רושמים את המאגר** אצל המנחה, פעם אחת. הפקודה פותחת Issue במאגר של המדריך, ובו הכתובת של המאגר שלכם (ב-TypeScript: `roombook-ts`):
+
+<div dir="ltr">
+
+```bash
+gh issue create -R matan-ai-kinneret/kinneret-guide --title "Register my repo" --body "https://github.com/$(gh api user --jq .login)/roombook-py"
+```
+
+</div>
+
+מעדיפים טופס? [Register my repo](https://github.com/matan-ai-kinneret/kinneret-guide/issues/new?template=register.yml). ה-Issue ציבורי: לא כותבים בו שם מלא, מייל או טלפון. **אמורים לראות:** כתובת של Issue חדש. המנחה בודק משם את הדוח שלכם.
+
 נתקעתם? שלחו דוח גם כשכתוב בו `NOT READY`, וציינו באיזו שורה.
 
 ## 9. תחילת כל מפגש
@@ -286,7 +298,7 @@ git push
 
 </div>
 
-ואז פותחים את דף המפגש:
+ואז פותחים את דף המפגש. כל הדפים באתר המדריך, גם בטלפון: **[matan-ai-kinneret.github.io/kinneret-guide](https://matan-ai-kinneret.github.io/kinneret-guide/)**. אותו דף נמצא גם אצלכם במחשב:
 
 <div dir="ltr">
 
