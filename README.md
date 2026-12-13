@@ -320,6 +320,7 @@ start ~/kinneret/kinneret-guide/sessions/session-2/index.html
 | בבית, 10 דקות | לקרוא קוד: [Python](labs/read-python.md) או [TypeScript](labs/read-typescript.md) |
 | בכיתה, בכל מפגש | ענף, commit, PR וסקירה, בתוך התרגילים עצמם |
 | בבית, אחרי מפגש 2, 15 דקות | Git 2: קונפליקט. הקובץ `labs/git-2.md` מגיע ב-`git pull` |
+| רשות, אחרי מפגש 3 | Hooks לעומק: שוברים ועוקפים. הקובץ `labs/extra-hooks.md` מגיע ב-`git pull` |
 | תמיד | [עזרה ב-Git](labs/git-help.md) |
 
 </div>

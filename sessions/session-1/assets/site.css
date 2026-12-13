@@ -288,3 +288,5 @@ footer.site img { height: 32px; width: auto; }
 @media (max-width: 700px) {
   :not(pre) > code { white-space: normal; display: inline; overflow-wrap: anywhere; }
 }
+/* no ligatures: they draw "--flag" as a dash and a gap */
+code, pre { font-variant-ligatures: none; }
