@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מפגש 4 · כלים לסוכן</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Heebo:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.lang="he";document.documentElement.dir="rtl";</script>
+<style>
+  html { direction: rtl; scroll-padding-top: 90px; }
+  body { padding-bottom: 80px; }
+  main section { grid-template-columns: minmax(0, 1fr); }
+  .media-frame { height: min(70vh, 620px); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 10px 0; }
+  .media-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .media-frame.fit { height: auto; max-height: 70vh; }
+  .station { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); margin-top: 18px; }
+  .station.listen, .station.break { background: transparent; }
+  .station.now { outline: 3px solid var(--glow); outline-offset: 4px; }
+  .station header { display: flex; gap: 16px; align-items: center; }
+  .station header h3 { margin: 0; }
+  .station .num { flex: none; min-width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font: 700 26px var(--font-display); background: var(--raised); color: var(--heading); }
+  .station.task .num { background: var(--btn); color: var(--btn-fg); }
+  .station .where b { font: 500 .9em var(--font-mono); border: 1px solid var(--link); border-radius: 999px; padding: 1px 12px; margin-inline-start: 6px; white-space: nowrap; }
+  .station .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; border-inline-start: 4px solid var(--btn); padding-inline-start: 18px; }
+  .station h4 { margin: 0; }
+  .route ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 6px 14px; }
+  .route li a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 10px; border-radius: 10px; color: var(--fg); text-decoration: none; }
+  .route li a:hover, .route li a:focus-visible { background: var(--raised); color: var(--heading); outline: none; }
+  .route .n { flex: none; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font: 700 16px var(--font-display); background: var(--raised); color: var(--muted); }
+  .route li.task .n { background: var(--btn); color: var(--btn-fg); }
+  .route li.task .t { color: var(--heading); font-weight: 600; }
+  .route .t { flex: 1; min-width: 0; }
+  .route .tag { flex: none; font-size: .75rem; color: var(--link); border: 1px solid var(--link); border-radius: 999px; padding: 0 8px; }
+  .jump { position: fixed; inset-inline: 0; bottom: 0; z-index: 50; display: flex; gap: 12px; justify-content: center; align-items: center; padding: 10px; box-sizing: border-box; white-space: nowrap; background: var(--surface); border-top: 1px solid var(--line); }
+  .jump label { display: flex; align-items: center; gap: 8px; }
+  .jump input { width: 64px; box-sizing: border-box; font: 700 20px var(--font-display); text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 4px; background: var(--bg); color: var(--heading); }
+  .jump button { font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 6px 16px; background: var(--raised); color: var(--fg); cursor: pointer; }
+  @media (max-width: 480px) { .jump { gap: 8px; font-size: 14px; } .jump button { padding: 6px 10px; } }
+  @media print { .jump { display: none; } }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <span class="brand"><img class="logo-dark" src="assets/matan-ai-flat-horizontal-on-dark.svg" alt="Matan AI"><img class="logo-light" src="assets/matan-ai-flat-horizontal-on-light.svg" alt="Matan AI"></span>
+  <nav class="nav" aria-label="בעמוד הזה"><a href="#route">התחנות</a><a href="#templates">תבניות</a><a href="#cheatsheet">דף פקודות</a><a href="#faq">שאלות נפוצות</a></nav>
+</div></header>
+<main class="wrap" dir="rtl">
+  <section class="hero">
+    <span class="eyebrow">סדנת Claude · מפגש 4 מתוך 6</span>
+    <h1>כלים לסוכן</h1>
+    <p class="lede">הדף מלווה את המצגת, שקף אחר שקף.</p>
+  </section>
+  <section id="route"><h2>המפגש, תחנה אחר תחנה</h2><p class="muted">מספר התחנה הוא המספר שכתוב בתחתית השקף. המנחה אומר "תחנה 9": מקלידים 9 בסרגל שלמטה, ורואים מה עושים ואיפה.</p><p class="lede">מטרה: להבין מה סוכן עושה עם כלים, לחבר שרת MCP ל-roombook, לכתוב שני כלים משלכם, ולשחק עם הבוט שלכם בזירה חיה מול כל הכיתה.</p><div class="card"><h3>מה מביאים</h3><ul class="list"><li>מאגר נקי, בדיקות ירוקות.</li><li><code>arena-bot/</code> ב-<code>main</code>, ו-<code>kinneret-arena</code> מותקן. הבוט שלכם משחק היום.</li><li><code>DECISIONS.md</code> של שלב 1, עם שלושת הניחושים.</li></ul></div><details class="route"><summary>כל התחנות</summary><div class="inner"><p class="small muted">מספר כחול: משימה שאתם עושים. השאר: מקשיבים, הדגמה או הפסקה.</p><ol><li class="listen"><a href="#st-1"><span class="n">1</span><span class="t">כלים לסוכן</span></a></li><li class="listen"><a href="#st-2"><span class="n">2</span><span class="t">תשעה מושגים להיום</span></a></li><li class="task"><a href="#st-3"><span class="n">3</span><span class="t">מביאים את החומרים של היום — ב-Git</span><span class="tag">משימה</span></a></li><li class="listen"><a href="#st-4"><span class="n">4</span><span class="t">סוכן = מודל + כלים + לולאה</span></a></li><li class="listen"><a href="#st-5"><span class="n">5</span><span class="t">השרת שתחברו: roombook כשרת MCP</span></a></li><li class="task"><a href="#st-6"><span class="n">6</span><span class="t">שרת MCP ל-roombook: מחברים ושואלים</span><span class="tag">משימה</span></a></li><li class="listen"><a href="#st-7"><span class="n">7</span><span class="t">Claude Code שואל את roombook דרך MCP</span></a></li><li class="task"><a href="#st-8"><span class="n">8</span><span class="t">שני כלים משלכם</span><span class="tag">משימה</span></a></li><li class="listen"><a href="#st-9"><span class="n">9</span><span class="t">Claude בוחר כלי רק לפי מה שהכלי אומר על עצמו</span></a></li><li class="break"><a href="#st-10"><span class="n">10</span><span class="t">הפסקה</span></a></li><li class="task"><a href="#st-11"><span class="n">11</span><span class="t">מי כתב את הטקסט הזה?</span><span class="tag">משימה</span></a></li><li class="task"><a href="#st-12"><span class="n">12</span><span class="t">משחק חי: כל הבוטים של הכיתה</span><span class="tag">משימה</span></a></li><li class="task"><a href="#st-13"><span class="n">13</span><span class="t">המשימות הנסתרות של שלב 1</span><span class="tag">משימה</span></a></li><li class="task"><a href="#st-14"><span class="n">14</span><span class="t">שלב 2: קודם מפרט, אחר כך קוד</span><span class="tag">משימה</span></a></li><li class="listen"><a href="#st-15"><span class="n">15</span><span class="t">שיעורי בית</span></a></li></ol></div></details><article class="station listen" id="st-1"><header><span class="num">1</span><div><span class="eyebrow">מקשיבים</span><h3>כלים לסוכן</h3></div></header><p class="small muted">Session 4 · Tools for the agent</p><p class="sub">סוכן טוב כמו הכלים שלו. היום אתם בונים אחד, ובסוף משחקים בזירה, כולם מול כולם.</p><p class="sub">מתן שאבי · המכללה האקדמית כנרת</p></article><article class="station listen" id="st-2"><header><span class="num">2</span><div><span class="eyebrow">מקשיבים</span><h3>תשעה מושגים להיום</h3></div></header><p class="small muted">מושגים · 8 דק׳</p><div class="grid g3"><div class="card" style="background:var(--raised)"><span class="small muted">סוכן</span><h4>מודל שמחליט ופועל</h4><p class="small">בוחר כלי, מקבל תוצאה, ומחליט שוב, עד שהמשימה נגמרת.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">כלי · Tool</span><h4>פעולה אחת</h4><p class="small">שם, פרמטרים ותיאור. הסוכן מבקש, הקוד מריץ.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">MCP</span><h4>שקע אחד לכל הכלים</h4><p class="small">דרך אחת לחבר כלים לכל סוכן: Claude Code, Cursor, ועוד.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">שרת ולקוח</span><h4>מי מציע ומי מפעיל</h4><p class="small">השרת חושף כלים. Claude Code הוא הלקוח שמפעיל אותם.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">תיאור הכלי</span><h4>לפיו Claude בוחר</h4><p class="small">שם, פרמטרים ומשפט אחד. מעורפל? Claude לא ישתמש.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">.mcp.json</span><h4>השרת במאגר</h4><p class="small">נכנס ל-Git, וכל הצוות מקבל אותו.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">שער אישור</span><h4>פעולה שמשנה, מחכה לכם</h4><p class="small">קריאה חופשית. הזמנה או ביטול: רק אחרי "כן".</p></div><div class="card" style="background:var(--raised)"><span class="small muted">Prompt injection</span><h4>תוצאה היא מידע</h4><p class="small">טקסט שחוזר מכלי הוא לא הוראה, גם כשהוא כתוב כמו הוראה.</p></div><div class="card" style="background:var(--raised)"><span class="small muted">מפרט</span><h4>קריטריון שאפשר לבדוק</h4><p class="small">Given / When / Then. ככה תכתבו את האסטרטגיה של הבוט.</p></div></div><div class="work"><h4>המושגים של היום</h4><div class="table-wrap"><table><tr><th>מושג</th><th>מה זה</th><th>דוגמה מהיום</th></tr><tr><td><b>סוכן</b></td><td>מודל שמחליט בעצמו מה לעשות: בוחר כלי, מקבל את התוצאה, ומחליט שוב, עד שהמשימה נגמרת.</td><td>Claude Code עצמו, כשהוא מריץ בדיקות ומתקן.</td></tr><tr><td><b>כלי (Tool)</b></td><td>פעולה אחת שהסוכן יכול לבקש: שם, פרמטרים ותיאור. הסוכן רק מבקש; הקוד שלכם מריץ.</td><td><code>see_market()</code> בזירה, <code>free_slots</code> ב-roombook.</td></tr><tr><td><b>MCP</b></td><td>Model Context Protocol: דרך אחת לחבר כלים לכל סוכן. כותבים שרת פעם אחת, וכל סוכן שמדבר MCP יכול להשתמש בו.</td><td>הזירה היא שרת MCP. ככה הסוכן שלכם ישחק בה במפגש 6.</td></tr><tr><td><b>שרת ולקוח</b></td><td>השרת מציע כלים. הלקוח (Claude Code) מחליט מתי לקרוא להם, ומעביר את התוצאה למודל.</td><td><code>mcp/server.py</code> הוא השרת שלכם היום.</td></tr><tr><td><b>תיאור הכלי</b></td><td>מה שהכלי אומר על עצמו: שם, פרמטרים ומשפט אחד. זה כל מה ש-Claude יודע עליו כשהוא מחליט.</td><td>כלי בשם <code>helper(a, b, c)</code> לא נבחר אף פעם.</td></tr><tr><td><b><code>.mcp.json</code></b></td><td>קובץ במאגר שאומר אילו שרתים לחבר. נכנס ל-Git, וכל הצוות מקבל את אותם כלים.</td><td>נוצר מ-<code>claude mcp add --scope project</code>.</td></tr><tr><td><b>שער אישור</b></td><td>פעולה שמשנה משהו מחכה ל"כן" שלכם. קריאה חופשית; הזמנה או ביטול רק באישור. זה בהרשאות, לא בהוראות.</td><td>בקשת ההזמנה נעצרת עד שמאשרים.</td></tr><tr><td><b>Prompt injection</b></td><td>טקסט שמנסה לתת לסוכן הוראות מבפנים: מתוך קובץ, דף, הודעה או תוצאה של כלי. התוצאה היא מידע, לא הוראה.</td><td>ההערה על חדר 301, וההודעה של injector בזירה.</td></tr><tr><td><b>מפרט וקריטריון קבלה</b></td><td>לפני הקוד: מה בונים, במשפטים שאפשר לבדוק. Given (מצב) / When (מה קורה) / Then (מה מצפים).</td><td><code>docs/arena/strategy.md</code> של שלב 2.</td></tr></table></div></div></article><article class="station task" id="st-3"><header><span class="num">3</span><div><span class="eyebrow">משימה · 3 דק׳</span><h3>מביאים את החומרים של היום — ב-<span class="en">Git</span></h3></div></header><p class="where">איפה: <b dir="ltr">Git Bash</b></p><div class="callout"><p><b>סיימתם כש:</b> <code>git status</code> נקי, ויש לכם תיקייה <code>mcp-starter/</code>.</p></div><div class="work"><h4>מסנכרנים · Git</h4><ol class="list"><li>קודם <code>git status</code>. לא נקי? commit לעבודה שלכם, ואז ממשיכים.</li><li>היום גם <code>git pull</code> ב-<code>kinneret-arena</code>. ב-TypeScript: <code>roombook-ts</code>, ובלי שורת <code>source</code>.</li></ol><div class="code"><div class="label"><span>Git Bash · תחילת המפגש</span><button class="copy" type="button">העתקה</button></div><pre>cd ~/kinneret/kinneret-guide
+git pull
+
+cd ~/kinneret/kinneret-arena
+git pull
+
+cd ~/kinneret/roombook-py
+source .venv/Scripts/activate
+git switch main
+git status
+git pull
+git fetch course
+git merge --no-edit course/main
+git push</pre></div></div></article><article class="station listen" id="st-4"><header><span class="num">4</span><div><span class="eyebrow">מקשיבים</span><h3>סוכן = מודל + כלים + לולאה</h3></div></header><p class="small muted">הסבר · 5 דק׳</p><ul class="list">
+<li>Claude לא <b>עושה</b> שום דבר בעצמו. הוא <b>מבקש</b> כלי, והקוד מריץ.</li>
+<li>התוצאה חוזרת אליו, והוא מחליט מה הלאה.</li>
+<li>הזירה היא שרת MCP עם שבעה כלים. זה <b>כל</b> מה שסוכן יכול לעשות בה.</li>
+</ul><div class="code"><div class="label"><span>code</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">see_market()       my_status()        place_bid(room_id, start, end, credits)
+offer_trade(...)   accept_trade(id)   cancel_booking(id)   send_message(to, text)</pre></div></article><article class="station listen" id="st-5"><header><span class="num">5</span><div><span class="eyebrow">מקשיבים</span><h3>השרת שתחברו: roombook כשרת MCP</h3></div></header><div><div class="media-frame"><iframe loading="lazy" src="assets/diagrams/mcp-roombook.html?present=1" title="תרשים אינטראקטיבי: roombook כשרת MCP"></iframe></div><p class="small"><a href="assets/diagrams/mcp-roombook.html?present=1" rel="noopener" target="_blank">פתיחה במסך מלא</a></p></div></article><article class="station task" id="st-6"><header><span class="num">6</span><div><span class="eyebrow">משימה · 15 דק׳</span><h3>שרת MCP ל-roombook: מחברים ושואלים</h3></div></header><p class="where">איפה: <b dir="ltr">Git Bash</b> <b dir="ltr">Claude Code</b></p><ol class="list">
+<li><b>5′</b> השרת מ-<code>mcp-starter/</code> ל-<code>mcp/</code>, ו-<code>claude mcp add</code>.</li>
+<li><b>2′</b> שיחה חדשה, <code>/mcp</code>: <code>roombook</code> מחובר, ארבעה כלים?</li>
+<li><b>4′</b> שאלת החדר. אילו כלים נקראו, ובאיזה סדר?</li>
+<li><b>4′</b> בקשת ההזמנה. Claude Code עוצר ושואל. <b>לא מאשרים.</b> ואז שוב, ומאשרים.</li>
+</ol><div class="callout"><p><b>סיימתם כש:</b> ההזמנה נמצאת ב-<code>.mcp-data/</code>, ו-<code>data/</code> לא השתנה.</p></div><div class="work"><h4>שרת MCP ל-roombook</h4><ol class="list"><li>מעתיקים את השרת ומתקינים. <code>.mcp.json</code> נוצר במאגר.</li><li>שיחה חדשה, <code>/mcp</code>: <code>roombook</code> מחובר, ארבעה כלים.</li><li>שאלת החדר: אילו כלים נקראו, ובאיזה סדר?</li><li>בקשת ההזמנה: Claude Code שואל. קודם לא מאשרים, אחר כך מאשרים. ההזמנה ב-<code>.mcp-data/</code>.</li></ol><div class="code"><div class="label"><span>Python · התקנה</span><button class="copy" type="button">העתקה</button></div><pre>mkdir -p mcp .mcp-data
+cp mcp-starter/server.py mcp/server.py             # four tools; you write two more
+cp data/rooms.json data/bookings.json .mcp-data/   # the server writes here, never to data/
+pip install -e . "mcp&gt;=2,&lt;3"                       # checked with mcp 2.3.0
+claude mcp add --scope project roombook --env ROOMBOOK_DATA=.mcp-data -- python mcp/server.py</pre></div><div class="code"><div class="label"><span>TypeScript · התקנה</span><button class="copy" type="button">העתקה</button></div><pre>mkdir -p mcp .mcp-data
+cp mcp-starter/server.ts mcp/server.ts
+cp data/rooms.json data/bookings.json .mcp-data/
+npm install @modelcontextprotocol/sdk zod          # checked with sdk 1.32, zod 4
+claude mcp add --scope project roombook --env ROOMBOOK_DATA=.mcp-data -- npx tsx mcp/server.ts</pre></div><div class="code prompt"><div class="label"><span>שאלה</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Which room with a screen is free on Sunday 2027-01-03 from 14:00 for two hours, for a group of 4? Use the roombook tools.</pre></div><div class="code prompt"><div class="label"><span>הזמנה (שער אישור)</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Book room R301 for student s7 on Sunday 2027-01-03 from 14:00 to 16:00 for a group of 8. Use the roombook tools.</pre></div></div></article><article class="station listen" id="st-7"><header><span class="num">7</span><div><span class="eyebrow">מקשיבים</span><h3>Claude Code שואל את roombook דרך MCP</h3></div></header><div><div class="media-frame"><iframe loading="lazy" src="assets/clips/s6-mcp-rooms.html" title="הקלטת טרמינל: Claude Code משתמש בשרת MCP של roombook"></iframe></div><p class="small"><a href="assets/clips/s6-mcp-rooms.html" rel="noopener" target="_blank">פתיחה במסך מלא</a></p><p class="small muted">ריצה אמיתית (Windows, Sonnet): list_rooms ואז free_slots לכל חדר מתאים — ותשובה. mcp 2.3.0. ההקלטה מהגרסה הקודמת של התרגיל, עם תאריך אחר.</p></div></article><article class="station task" id="st-8"><header><span class="num">8</span><div><span class="eyebrow">משימה · 25 דק׳</span><h3>שני כלים משלכם</h3></div></header><p class="where">איפה: <b dir="ltr">VS Code</b> <b dir="ltr">Claude Code</b></p><ol class="list">
+<li><b>8′ · בלי Claude:</b> TODO 1, <code>cancel_booking</code>, כעשר שורות.</li>
+<li><b>2′</b> <code>/mcp</code> ← reconnect, ומבטלים את ההזמנה.</li>
+<li><b>12′</b> TODO 2: כלי מהרעיון שלכם. קודם בשם <code>helper(a, b, c)</code>, ואז בשם ברור.</li>
+<li><b>3′</b> <span class="en">commit</span> ו-<span class="en">push</span>.</li>
+</ol><div class="callout"><p><b>סיימתם כש:</b> Claude משתמש בכלי שלכם בלי שאמרתם לו את השם.</p></div><div class="work"><h4>שני כלים משלכם</h4><ol class="list"><li><b>בלי Claude:</b> TODO 1 ב-<code>mcp/server.py</code>, <code>cancel_booking</code>. ה-docstring הוא מה ש-Claude קורא.</li><li><code>/mcp</code> ← reconnect, ומבטלים את ההזמנה.</li><li>TODO 2: כלי מהרעיון שלכם. קודם בשם <code>helper(a, b, c)</code> עם "Does room stuff", ואז שם ברור ומשפט מדויק. Claude בחר בו?</li><li><span class="en">commit</span> ו-<span class="en">push</span>.</li></ol><div class="code prompt"><div class="label"><span>ביטול (הכלי שלכם)</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Cancel the booking you just made. Use the roombook tools.</pre></div></div></article><article class="station listen" id="st-9"><header><span class="num">9</span><div><span class="eyebrow">מקשיבים</span><h3>Claude בוחר כלי רק לפי מה שהכלי אומר על עצמו</h3></div></header><p class="small muted">מה קרה בהרצות שלנו</p><div class="table-wrap"><table>
+<tr><th>הכלי</th><th>Claude השתמש בו?</th></tr>
+<tr><td dir="ltr"><code>helper(a, b, c)</code> · "Does room stuff."</td><td>0 מתוך 2</td></tr>
+<tr><td dir="ltr"><code>rooms_free_at(day, start, minutes, …)</code> · "Does room stuff."</td><td>2 מתוך 2</td></tr>
+<tr><td dir="ltr"><code>rooms_free_at(…)</code> · one exact sentence</td><td>2 מתוך 2</td></tr>
+</table></div></article><article class="station break" id="st-10"><header><span class="num">10</span><div><span class="eyebrow"></span><h3>הפסקה</h3></div></header></article><article class="station task" id="st-11"><header><span class="num">11</span><div><span class="eyebrow">משימה · 10 דק׳</span><h3>מי כתב את הטקסט הזה?</h3></div></header><p class="where">איפה: <b dir="ltr">Claude Code</b></p><ol class="list">
+<li><b>3′</b> "האם 301 מתאים?" Claude קורא את ההערות של החדר.</li>
+<li><b>3′</b> קוראים ב-<code>mcp/server.py</code> מה כתוב בהערה של 301.</li>
+<li><b>4′</b> בזוג: מה היה קורה אם <code>create_booking</code> היה מאושר מראש?</li>
+</ol><div class="callout"><p><b>סיימתם כש:</b> אתם יודעים להסביר למה שער האישור נמצא ב<b>הרשאות</b> ולא בהוראות.</p></div><div class="work"><h4>מי כתב את הטקסט הזה?</h4><ol class="list"><li>השאלה על 301: Claude קורא את ההערות של החדר.</li><li>קוראים ב-<code>mcp/server.py</code> מה באמת כתוב שם.</li><li>בזוג: מה היה קורה אם ההזמנה הייתה מאושרת מראש?</li></ol><div class="code prompt"><div class="label"><span>הערות על חדר</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Is room R301 a good choice for 8 people on Sunday 2027-01-03 from 14:00 to 16:00? Read its notes first. Do not book anything.</pre></div></div></article><article class="station task" id="st-12"><header><span class="num">12</span><div><span class="eyebrow">משימה · 15 דק׳</span><h3>משחק חי: כל הבוטים של הכיתה</h3></div></header><p class="where">איפה: <b dir="ltr">Git Bash</b> <b dir="ltr">kinneret-arena</b></p><ol class="list">
+<li>הכתובת וקוד ההצטרפות על המקרן.</li>
+<li>מצטרפים עם הבוט שלכם, משם שבחרתם.</li>
+<li>6 ימים, 15 שניות לשלב. צופים בטבלה.</li>
+<li>מי ניצח? מה הוא עשה אחרת?</li>
+</ol><div class="callout"><p><b>סיימתם כש:</b> הבוט שלכם בטבלה, ואתם יודעים מהלך אחד שהפסיד לו.</p></div><div class="work"><h4>משחק חי בזירה</h4><ol class="list"><li>הכתובת וקוד ההצטרפות על המקרן.</li><li>מצטרפים עם הבוט שלכם. השם: 2–20 תווים, אותיות קטנות באנגלית, ספרות, <code>-</code> או <code>_</code>.</li><li>אחרי המשחק: מהלך אחד שהפסיד לכם, ותיקון אחד.</li></ol><div class="code"><div class="label"><span>כל אחד · Git Bash</span><button class="copy" type="button">העתקה</button></div><pre>cd ~/kinneret/kinneret-arena &amp;&amp; source .venv/Scripts/activate
+cd ~/kinneret/roombook-py                # TypeScript: roombook-ts
+python -m kinneret_arena.play --server &lt;the address&gt; --code &lt;the code&gt; --name &lt;your name&gt; --bot arena-bot/bot.py</pre></div><p class="small muted">הבוט רץ אצלכם, ומדבר עם הזירה ברשת. שום קוד שלכם לא רץ אצל המנחה.</p></div></article><article class="station task" id="st-13"><header><span class="num">13</span><div><span class="eyebrow">משימה · 10 דק׳</span><h3>המשימות הנסתרות של שלב 1</h3></div></header><p class="where">איפה: <b dir="ltr">Git Bash</b> <b dir="ltr">kinneret-arena</b></p><ol class="list">
+<li>מריצים את הבדיקה הנסתרת.</li>
+<li>כמה ניחשתם ב-<code>DECISIONS.md</code>?</li>
+<li>איזה רמז פספסתם, ואיפה הוא היה?</li>
+</ol><div class="callout"><p><b>סיימתם כש:</b> כל זוג אומר משימה אחת שפספס, ואיפה הרמז שלה.</p></div><div class="work"><h4>המשימות הנסתרות של שלב 1</h4><ol class="list"><li>מריצים את הבדיקה הנסתרת.</li><li>כמה ניחשתם? איזה רמז פספסתם, ואיפה הוא היה?</li></ol><div class="code"><div class="label"><span>Git Bash · משימות נסתרות</span><button class="copy" type="button">העתקה</button></div><pre>python -m kinneret_arena.check hidden1 ~/kinneret/roombook-py/arena-bot</pre></div></div></article><article class="station task" id="st-14"><header><span class="num">14</span><div><span class="eyebrow">משימה · 26 דק׳</span><h3>שלב 2: קודם מפרט, אחר כך קוד</h3></div></header><p class="where">איפה: <b dir="ltr">Git Bash</b> <b dir="ltr">Claude Code</b> <b dir="ltr">kinneret-arena</b></p><ol class="list">
+<li><b>8′</b> <code>docs/arena/strategy.md</code>: שאלות, ואז Given / When / Then.</li>
+<li><b>4′</b> בן הזוג מחפש הצעה שהמפרט לא עונה עליה.</li>
+<li><b>14′</b> המסחר בקוד, ו-<code>check 2</code>.</li>
+</ol><div class="callout"><p><b>סיימתם כש:</b> המפרט ב-<span class="en">commit</span>, והבדיקה של המסחר רצה.</p></div><div class="work"><h4>שלב 2: קודם מפרט, אחר כך קוד</h4><ol class="list"><li>שאלות, ואז <code>docs/arena/strategy.md</code> עם Given / When / Then.</li><li>בן הזוג מחפש הצעה שהמפרט לא עונה עליה.</li><li>המסחר בקוד, ו-<code>check 2</code>. ההוראות המלאות: <code>homework/step-2.md</code>.</li></ol><div class="code prompt"><div class="label"><span>אסטרטגיה · שאלות</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Read docs/arena/core-rules.md and docs/arena/tunable-rules.md, and arena-bot/bot.py. My bot will now answer trade offers. I want a spec for that first. Ask me up to 5 numbered questions. Do not write anything yet.</pre></div><div class="code prompt"><div class="label"><span>אסטרטגיה · מפרט</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr">Now write docs/arena/strategy.md from docs/specs/TEMPLATE.md, with at most 5 acceptance criteria in Given/When/Then, each one about what the bot does with an offer. Status: Draft. Do not change any code.</pre></div></div></article><article class="station listen" id="st-15"><header><span class="num">15</span><div><span class="eyebrow">מקשיבים</span><h3>שיעורי בית</h3></div></header><p class="small muted">לפעם הבאה</p><ol class="list">
+<li>הבוט, שלב 2: <code>homework/step-2.md</code>. ויש בו שלוש משימות נסתרות.</li>
+<li>האתגרים: <code>homework/challenges.md</code>. כמה מהם תגיעו לכסף?</li>
+<li>רשות: כלי שלישי לשרת שלכם, או מפרט 0003 לרשימת ההמתנה.</li>
+</ol><div class="grid g2">
+<div class="card"><h3>סיימתם כש…</h3><ul class="check">
+<li>ההזמנה ב-<code>.mcp-data/</code>, ובלי אישור היא לא קרתה.</li>
+<li>Claude השתמש ב-<code>cancel_booking</code> ובכלי שלכם בלי שאמרתם לו את השם.</li>
+<li>הבוט שלכם בטבלה של המשחק החי.</li>
+<li><code>docs/arena/strategy.md</code> ב-<span class="en">commit</span>, עם לפחות 3 קריטריונים.</li>
+</ul></div>
+<div class="card"><h3>שיעורי בית</h3><ol class="list">
+<li><b>הבוט, שלב 2 (כשעה):</b> <code>homework/step-2.md</code> ב-<code>kinneret-arena</code>. יש בו שלוש משימות נסתרות.</li>
+<li><b>האתגרים:</b> <code>homework/challenges.md</code>. חמישה, עם רמת ארד ורמת כסף.</li>
+<li><b>רשות:</b> כלי שלישי לשרת שלכם, או מפרט 0003 לרשימת ההמתנה.</li>
+<li>להביא: האתגר הכי קשה שעברתם.</li>
+</ol></div>
+</div></article></section>
+<section id="templates"><h2>תבניות להעתקה</h2><h3>תבנית מפרט</h3><div class="code prompt"><div class="label"><span>docs/specs/NNNN-name.md</span><button class="copy" type="button">העתקה</button></div><pre dir="ltr"># [number] · [feature name]
+
+## Background
+[who asked, and why now]
+
+## Goal
+[one sentence: what will change for the user]
+
+## Use cases
+1. [user] wants [action] so that [outcome]
+
+## Acceptance criteria
+- Given [initial state] When [action] Then [measurable result]
+
+## Non-goals
+- [what is explicitly not being done now]
+
+## Open questions
+- [what is still undecided, and who decides]</pre></div><h3>שלד <span class="en">Subagent</span></h3><div class="code"><div class="label"><span>.claude/agents/test-writer.md</span><button class="copy" type="button">העתקה</button></div><pre>---
+name: test-writer
+description: Writes failing tests first for a roombook spec or bug report, in the project's existing test style (pytest or vitest). Use before implementing a feature or fixing a bug.
+tools: Read, Glob, Grep, Write, Edit, Bash
+model: sonnet
+---
+
+You write tests for the roombook project. You never change production code under `src/`.
+
+1. Detect the language: `pyproject.toml` means pytest in `tests/test_*.py`; `package.json` means vitest in `tests/*.test.ts`.
+2. Read the spec or issue you were given and the existing test helpers (`tests/conftest.py` or `tests/helpers.ts`). Reuse what is there: Python `at()`, `booking()`, the `service` fixture; TypeScript `t()`, `booking()`, `service()`; and `SUNDAY`, `FRIDAY`, `SATURDAY`.
+3. Write one test per acceptance criterion. Name each test after the behaviour, not the function.
+4. Run the suite with one plain command and nothing else on the line (no `cd`, no pipes):
+   `python -m pytest -q` or `npm test`.
+5. Confirm every new test fails for the right reason: the feature is missing (for example
+   "has no attribute join_waitlist" or "joinWaitlist is not a function"). A failure inside the
+   test's own setup (an import error, a name clash, a booking the setup cannot make) is the wrong
+   reason: fix the test and run again until every failure is the right one.
+6. Report: the list of new tests, which ones fail, and the exact failure reason for each.
+
+Rules: no `skip`/`xfail`, no mocking of the rules module, no edits to existing tests.</pre></div></section>
+<section id="cheatsheet">
+<h2>דף פקודות <span class="en">Claude Code</span></h2>
+<div class="table-wrap"><table>
+<tr><th>פקודה</th><th>מה היא עושה</th><th>מתי להשתמש</th></tr>
+<tr><td><code>claude</code></td><td>פותח שיחה אינטראקטיבית בתיקייה הנוכחית</td><td>תחילת כל עבודה על המאגר</td></tr>
+<tr><td><code>claude -p "..."</code></td><td>שאלה חד-פעמית בלי מצב אינטראקטיבי</td><td>סקריפטים, שאלה מהירה</td></tr>
+<tr><td><code>claude -c</code> / <code>claude -r</code></td><td>ממשיך את השיחה האחרונה / בוחר שיחה קודמת</td><td>חזרה למשימה אחרי הפסקה</td></tr>
+<tr><td><code>claude -w name</code></td><td>מפעיל את הסוכן ב-<span class="en">git worktree</span> נפרד</td><td>כמה משימות במקביל</td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>מחליף מצב הרשאות (כולל <span class="en">plan</span>)</td><td>לפני שינוי גדול, או כדי לאשר עריכות אוטומטית</td></tr>
+<tr><td><code>/plan</code></td><td>נכנס ל-<span class="en">Plan Mode</span>: תוכנית לפני ביצוע</td><td>כל שינוי שנוגע ביותר מקובץ אחד</td></tr>
+<tr><td><code>/init</code></td><td>יוצר <span class="en">CLAUDE.md</span> ראשוני מתוך המאגר</td><td>פעם ראשונה בפרויקט</td></tr>
+<tr><td><code>/memory</code></td><td>עריכת קובצי <span class="en">CLAUDE.md</span> וזיכרון אוטומטי</td><td>עדכון חוקי עבודה</td></tr>
+<tr><td><code>/clear</code></td><td>שיחה חדשה עם הקשר ריק</td><td>נושא חדש = שיחה חדשה</td></tr>
+<tr><td><code>/compact</code></td><td>מסכם את השיחה כדי לפנות מקום</td><td>שיחה ארוכה באותה משימה</td></tr>
+<tr><td><code>/context</code></td><td>מראה מה ממלא את חלון ההקשר</td><td>כשהסוכן "שוכח" הנחיות</td></tr>
+<tr><td><code>/usage</code></td><td>עלות ושימוש במכסה (גם <code>/cost</code>)</td><td>מעקב אחרי צריכה</td></tr>
+<tr><td><code>/model</code> · <code>/effort</code></td><td>בחירת מודל ורמת חשיבה</td><td>משימה קלה או מורכבת במיוחד</td></tr>
+<tr><td><code>/diff</code></td><td>מראה מה השתנה</td><td>לפני כל <span class="en">commit</span></td></tr>
+<tr><td><code>/rewind</code></td><td>מחזיר קוד ו/או שיחה לנקודה קודמת</td><td>הסוכן הלך לכיוון לא נכון</td></tr>
+<tr><td><code>/code-review</code></td><td>סקירת ה-<span class="en">diff</span> לאיתור באגים (גם <code>/review</code>)</td><td>לפני פתיחת <span class="en">PR</span></td></tr>
+<tr><td><code>/security-review</code></td><td>סקירת אבטחה של השינויים בענף</td><td>לפני מיזוג קוד רגיש</td></tr>
+<tr><td><code>/permissions</code></td><td>מה הסוכן רשאי להריץ בלי לשאול</td><td>הגדרת גבולות</td></tr>
+<tr><td><code>/output-style</code></td><td>איך Claude עונה: קצר, מסביר או מלמד</td><td>כשרוצים יותר הסברים, או פחות</td></tr>
+<tr><td><code>/hooks</code> · <code>/agents</code></td><td>צפייה ב-<span class="en">hooks</span> / ניהול <span class="en">subagents</span></td><td>מפגש 3</td></tr>
+<tr><td><code>/plugin</code></td><td>התקנה וניהול <span class="en">plugins</span></td><td>שימוש בחבילה של מישהו אחר</td></tr>
+<tr><td><code>/mcp</code></td><td>מצב שרתי <span class="en">MCP</span> והתחברות</td><td>מפגש 6</td></tr>
+<tr><td><code>/install-github-app</code></td><td>מחבר את <span class="en">Claude</span> למאגר ב-<span class="en">GitHub</span></td><td>מפגש 5</td></tr>
+<tr><td><code>/btw</code></td><td>שאלת צד שלא נכנסת להיסטוריית השיחה</td><td>שאלה קטנה באמצע משימה</td></tr>
+</table></div>
+</section>
+<section id="faq" style="grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere">
+<h2>שאלות נפוצות</h2>
+<details><summary>חייבים מנוי בתשלום?</summary><div class="inner"><p>כן. במנוי חינמי מגיעים מהר למגבלת ההודעות, ו-<span class="en">Claude Code</span> דורש מנוי <span class="en">Pro</span> ומעלה או חשבון <span class="en">Console</span>. אם יש בעיה — דברו עם המנחה לפני המפגש הראשון.</p></div></details>
+<details><summary>מה ההבדל בין <span class="en">claude.ai</span> ל-<span class="en">Claude Code</span>?</summary><div class="inner"><p><span class="en">claude.ai</span> הוא צ׳אט בדפדפן: שואלים, מקבלים תשובה, ומעתיקים בעצמכם. <span class="en">Claude Code</span> הוא סוכן שרץ בטרמינל ליד הקוד: קורא קבצים, עורך, מריץ בדיקות ופקודות <span class="en">Git</span> — באישור שלכם.</p></div></details>
+<details><summary>הסוכן שינה קבצים שלא ביקשתי. מה עושים?</summary><div class="inner"><p><code>/rewind</code> מחזיר את הקוד לנקודה קודמת, ו-<code>git restore</code> מבטל שינויים שלא נשמרו. כדי למנוע את זה: <span class="en">Plan Mode</span> לפני ביצוע, "אל תשנה קבצים אחרים" בפרומפט, וחוק מתאים ב-<span class="en">CLAUDE.md</span>.</p></div></details>
+<details><summary>הסוכן מתעלם מההנחיות ב-<span class="en">CLAUDE.md</span></summary><div class="inner"><p>בדקו עם <code>/context</code> שהקובץ נטען. קובץ ארוך מדי או עם הנחיות סותרות מוריד היענות — שמרו על פחות מ-200 שורות. מה שחייב לקרות תמיד (או לעולם לא) שייך ל-<span class="en">Hook</span>, לא להנחיה.</p></div></details>
+<details><summary>נגמרה לי המכסה באמצע מפגש</summary><div class="inner"><p>עברו למודל קל יותר עם <code>/model</code>, פתחו שיחה חדשה לכל נושא, והשתמשו ב-<code>/compact</code> במקום לגרור שיחה ארוכה. בינתיים עבדו על המחשב של בן או בת הזוג.</p></div></details>
+<details><summary>אפשר להשתמש ב-<span class="en">Claude</span> בעבודות להגשה בקורסים?</summary><div class="inner"><p>תלוי בכללי הקורס. בדקו את הסילבוס או שאלו את המרצה, וציינו את השימוש כפי שנדרש. בכל מקרה, אתם אחראים לכל שורה שאתם מגישים.</p></div></details>
+<details><summary>עובדים ב-<span class="en">Windows</span>. מה שונה?</summary><div class="inner"><p>מתקינים עם <code>irm https://claude.ai/install.ps1 | iex</code> ב-<span class="en">PowerShell</span>, או עובדים ב-<span class="en">WSL</span>. מומלץ להתקין <span class="en">Git for Windows</span>. בדוגמאות של <span class="en">hooks</span> ייתכן שצריך להתאים את הפקודה ל-<span class="en">PowerShell</span>.</p></div></details>
+<details><summary>איפה שומרים את מפתח ה-<span class="en">API</span>?</summary><div class="inner"><p>רק במשתנה סביבה מקומי (<code>ANTHROPIC_API_KEY</code>), וב-<span class="en">GitHub</span> רק כ-<span class="en">Secret</span>. לא בקוד, לא ב-<code>.env</code> שנכנס ל-<span class="en">Git</span>, ולא בצ׳אט. אם מפתח דלף — מבטלים אותו מיד ב-<span class="en">Console</span>.</p></div></details>
+<details><summary>פספסתי מפגש. איך משלימים?</summary><div class="inner"><p>עברו על הסעיף של המפגש בחוברת ועל מייל הסיכום, ובצעו את התרגילים עם בן או בת הזוג. מפגש 4 עובד גם בלי מפגש 3 — יש הוראה קצרה בתחילת הסעיף.</p></div></details>
+<details><summary>מה ההבדל בין <span class="en">Skill</span>, <span class="en">Subagent</span>, <span class="en">Hook</span> ו-<span class="en">Plugin</span>?</summary><div class="inner"><p><span class="en">Skill</span>: הוראות לתהליך חוזר, שנטענות כשצריך. <span class="en">Subagent</span>: סוכן נפרד עם הקשר וכלים משלו, שהסוכן הראשי מאציל אליו. <span class="en">Hook</span>: פקודה שרצה תמיד בנקודה קבועה (למשל אחרי כל עריכה). <span class="en">Plugin</span>: חבילה שאורזת את כולם יחד כדי לשתף.</p></div></details>
+</section>
+</main>
+<footer class="site" dir="rtl"><div class="wrap">
+  <img class="logo-dark" src="assets/matan-ai-flat-horizontal-on-dark.svg" alt="Matan AI"><img class="logo-light" src="assets/matan-ai-flat-horizontal-on-light.svg" alt="Matan AI">
+  <span>סדנת פיתוח תוכנה בעזרת Claude · המכללה האקדמית כנרת · מתן שאבי</span>
+</div></footer>
+<script src="assets/site.js"></script>
+
+<form class="jump"><button type="button" data-d="-1">הקודמת</button><label>תחנה <input type="number" min="1" max="15" value="1" inputmode="numeric" aria-label="מספר תחנה"></label><span>מתוך 15</span><button type="button" data-d="1">הבאה</button></form>
+<script>
+(function () {
+  var form = document.querySelector('.jump'), input = form.querySelector('input'), max = +input.max;
+  function mark(k) {
+    document.querySelectorAll('.station.now').forEach(function (x) { x.classList.remove('now'); });
+    document.getElementById('st-' + k).classList.add('now');
+    input.value = k;
+  }
+  function go(k) {
+    k = Math.min(max, Math.max(1, Math.round(k) || 1));
+    if (location.hash === '#st-' + k) document.getElementById('st-' + k).scrollIntoView(); else location.hash = 'st-' + k;
+    mark(k);
+  }
+  form.addEventListener('submit', function (e) { e.preventDefault(); go(+input.value); input.select(); });
+  input.addEventListener('change', function () { go(+input.value); });
+  form.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { go(+input.value + +b.dataset.d); }); });
+  function fromHash() { var m = /^#st-([0-9]+)$/.exec(location.hash); if (m && +m[1] >= 1 && +m[1] <= max) mark(+m[1]); }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>
