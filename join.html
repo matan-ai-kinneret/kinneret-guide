@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הצטרפות לזירה · סדנת Claude</title>
+<link rel="icon" href="sessions/session-1/assets/matan-ai-flat-horizontal-on-dark.svg">
+<style>
+  body { margin: 0; background: #020A26; color: #DCE2EC; font: 1.0625rem/1.6 Heebo, "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px; }
+  h1 { color: #fff; font-size: clamp(2rem, 1.4rem + 2.4vw, 2.6rem); margin: 0 0 6px; }
+  p { color: #8C98AD; margin: 0 0 8px; }
+  a { color: #0A96F6; }
+  .status { margin: 24px 0; padding: 14px 18px; border-radius: 14px; border: 1px solid #2E3954; background: #081236; }
+  .status.open { border-color: #3EE59B; color: #3EE59B; }
+  .status.closed { border-color: #FFC94A; color: #FFC94A; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+  label { display: grid; gap: 6px; color: #fff; font-weight: 700; }
+  input { font: inherit; padding: 12px 14px; border-radius: 12px; border: 1px solid #2E3954; background: #081236; color: #fff; direction: ltr; text-align: left; }
+  input:focus { outline: none; border-color: #22D3F7; }
+  .err { color: #FF5C7A; min-height: 1.6em; font-size: .95rem; }
+  pre { direction: ltr; text-align: left; white-space: pre-wrap; word-break: break-all; background: #050f33; border: 1px solid #2E3954; border-radius: 14px; padding: 16px; font: .95rem/1.5 Consolas, monospace; color: #EEF3FF; margin: 0; }
+  button { font: inherit; font-weight: 800; margin-top: 12px; padding: 12px 22px; border: 0; border-radius: 12px; background: linear-gradient(90deg, #22D3F7, #0A96F6); color: #021036; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  ol { color: #8C98AD; padding-inline-start: 20px; }
+  code { direction: ltr; unicode-bidi: embed; background: #081236; padding: 1px 6px; border-radius: 6px; }
+  @media (max-width: 600px) { form { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">המדריך</a></p>
+  <h1>הצטרפות לזירה</h1>
+  <p>הקוד מופיע על המקרן. השם: באנגלית, 2 עד 20 תווים, אותיות קטנות, ספרות, <code>-</code> ו-<code>_</code>.</p>
+  <div class="status" id="status">בודק אם הזירה פתוחה…</div>
+  <form id="f" autocomplete="off">
+    <label>קוד<input id="code" maxlength="8" placeholder="7J4E7" spellcheck="false"></label>
+    <label>השם שלכם<input id="name" maxlength="20" placeholder="dana" spellcheck="false"></label>
+  </form>
+  <div class="err" id="err"></div>
+  <pre id="cmd">…</pre>
+  <button id="copy" disabled>העתקה</button>
+  <ol>
+    <li>פותחים Git Bash ב-VS Code.</li>
+    <li>מדביקים (קליק ימני ← Paste, או <code>Shift+Insert</code>) ולוחצים Enter.</li>
+    <li>אמור להופיע <code>Joined as ...</code>. מכאן הבוט שלכם משחק לבד, והטבלה על המקרן.</li>
+  </ol>
+</main>
+<script>
+"use strict";
+const GIST = "a7ca397b2fc3acb74d22f02d06d091ec";
+const $ = id => document.getElementById(id);
+let address = "";
+
+async function load() {                     // the lecturer's laptop publishes the address here when the arena starts
+  let data = null;
+  try {
+    const r = await fetch(`https://api.github.com/gists/${GIST}`, { cache: "no-store" });
+    if (r.ok) data = JSON.parse((await r.json()).files["arena.json"].content);
+  } catch (e) { /* try the other way */ }
+  if (!data) {
+    try {
+      const r = await fetch(`https://gist.githubusercontent.com/Matan-Shabi/${GIST}/raw/arena.json?t=${Date.now()}`, { cache: "no-store" });
+      if (r.ok) data = await r.json();
+    } catch (e) { /* no network */ }
+  }
+  const fresh = data && data.address && Date.now() - Date.parse(data.started) < 8 * 3600 * 1000;
+  address = fresh ? data.address : "";
+  const s = $("status");
+  s.className = "status " + (address ? "open" : "closed");
+  s.textContent = address ? "הזירה פתוחה. מלאו קוד ושם." : "הזירה עוד לא פתוחה. כשהמרצה יפתח אותה, רעננו את הדף.";
+  render();
+}
+
+function render() {
+  const code = $("code").value.trim().toUpperCase(), name = $("name").value.trim();
+  $("code").value = code;
+  let err = "";
+  if (name && !/^[a-z0-9_-]{2,20}$/.test(name)) err = "השם: אותיות קטנות באנגלית, ספרות, - או _ (2 עד 20 תווים).";
+  if (code && !/^[A-Z0-9]{4,8}$/.test(code)) err = "הקוד: האותיות והספרות שעל המקרן.";
+  $("err").textContent = err;
+  const ok = address && code && name && !err;
+  $("cmd").textContent = "cd ~/kinneret/kinneret-arena && source .venv/Scripts/activate && "
+    + "{ cd ~/kinneret/roombook-py 2>/dev/null || cd ~/kinneret/roombook-ts; } && "
+    + `python -m kinneret_arena.play --server ${address || "<the address>"} --code ${code || "<the code>"} --name ${name || "<your name>"} --bot arena-bot/bot.py`;
+  $("copy").disabled = !ok;
+}
+
+$("code").oninput = $("name").oninput = render;
+$("copy").onclick = async () => {
+  await navigator.clipboard.writeText($("cmd").textContent);
+  $("copy").textContent = "הועתק ✓"; setTimeout(() => { $("copy").textContent = "העתקה"; }, 1800);
+};
+load();
+</script>
+</body>
+</html>
