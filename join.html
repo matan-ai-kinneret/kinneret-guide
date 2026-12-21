@@ -24,6 +24,16 @@
   button:disabled { opacity: .4; cursor: default; }
   ol { color: #8C98AD; padding-inline-start: 20px; }
   code { direction: ltr; unicode-bidi: embed; background: #081236; padding: 1px 6px; border-radius: 6px; }
+  .vote { margin-top: 36px; padding: 18px; border-radius: 16px; border: 2px solid #2E3954; background: #081236; }
+  .vote.live { border-color: #FF4D6D; box-shadow: 0 0 30px #ff4d6d44; }
+  .vote h2 { color: #fff; margin: 0 0 6px; font-size: 1.4rem; }
+  .vote .pin { display: flex; gap: 10px; align-items: end; margin: 12px 0; }
+  .vote .pin input { width: 9em; font-size: 1.4rem; letter-spacing: .3em; text-align: center; }
+  .cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+  .cands button { margin: 0; background: #0E1B47; color: #fff; border: 2px solid #2E3954; }
+  .cands button.on { border-color: #FF4D6D; background: #FF4D6D; color: #fff; }
+  .msg { min-height: 1.6em; margin-top: 10px; color: #3EE59B; }
+  .msg.bad { color: #FF4D6D; }
   @media (max-width: 600px) { form { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -45,6 +55,14 @@
     <li>מדביקים (קליק ימני ← Paste, או <code>Shift+Insert</code>) ולוחצים Enter.</li>
     <li>אמור להופיע <code>Joined as ...</code>. מכאן הבוט שלכם משחק לבד, והטבלה על המקרן.</li>
   </ol>
+  <section class="vote" id="vote">
+    <h2>🚨 ישיבת חירום: מי המחבל?</h2>
+    <p>בזירה יש שחקן אחד שהוא מחבל סודי. בכל ישיבת חירום מצביעים מהטלפון. הצבעה נכונה מוסיפה נקודות לשחקן שלכם, אבל רואים אותן רק כשהמחבל נתפס או בסוף. ה-PIN מופיע בטרמינל שבו הבוט רץ. אפשר להצביע מהמחשב (הדף הזה קופץ לכאן לבד כשמתחילה ישיבה) או מהטלפון (ה-QR על המקרן).</p>
+    <div class="pin"><label>PIN<input id="pin" inputmode="numeric" maxlength="4" placeholder="1234"></label></div>
+    <div id="vstate">אין ישיבה עכשיו. הדף יתעדכן לבד.</div>
+    <div class="cands" id="cands"></div>
+    <div class="msg" id="vmsg"></div>
+  </section>
 </main>
 <script>
 "use strict";
@@ -87,6 +105,45 @@ function render() {
 }
 
 $("code").oninput = $("name").oninput = render;
+
+// ---------------- the class vote, in an emergency meeting: straight to the arena, with the PIN play.py printed
+$("pin").value = localStorage.getItem("arena-pin") || "";
+$("pin").oninput = () => localStorage.setItem("arena-pin", $("pin").value.trim());
+let mine = "", wasMeeting = false;
+async function meeting() {
+  if (address) {
+    try {
+      const st = await (await fetch(`${address}/status`, { cache: "no-store" })).json();
+      const m = st.phase === "meeting" ? st.meeting : null;
+      $("vote").classList.toggle("live", Boolean(m));
+      if (m && !wasMeeting) $("vote").scrollIntoView({ behavior: "smooth", block: "start" });   // a meeting started: jump to the vote
+      wasMeeting = Boolean(m);
+      if (!m) { mine = ""; $("vstate").textContent = st.phase === "lobby" ? "המשחק עוד לא התחיל." : "אין ישיבה עכשיו. הדף יתעדכן לבד."; $("cands").replaceChildren(); }
+      else {
+        $("vstate").textContent = (m.reason === "report" ? `${m.by} דיווח על ${m.against}` : "ישיבה קבועה") + ` · נשארו ${st.seconds_left} שניות`;
+        const key = m.candidates.join();
+        if ($("cands").dataset.key !== key) {
+          $("cands").dataset.key = key;
+          $("cands").replaceChildren(...m.candidates.map(p => { const b = document.createElement("button"); b.textContent = p; b.onclick = () => cast(p); return b; }));
+        }
+        for (const b of $("cands").children) b.classList.toggle("on", b.textContent === mine);
+      }
+    } catch (e) { /* the arena may be restarting */ }
+  }
+  setTimeout(meeting, 2000);
+}
+async function cast(player) {
+  const pin = $("pin").value.trim(), msg = $("vmsg");
+  if (!/^\d{4}$/.test(pin)) { msg.className = "msg bad"; msg.textContent = "קודם ה-PIN: 4 ספרות מהטרמינל."; return; }
+  try {
+    const r = await (await fetch(`${address}/class-vote`, { method: "POST", body: JSON.stringify({ pin, player }) })).json();
+    const words = { WRONG_PIN: "ה-PIN לא נכון.", NO_MEETING_NOW: "הישיבה כבר נגמרה.", UNKNOWN_PLAYER: "אי אפשר להצביע לעצמכם." };
+    msg.className = "msg" + (r.ok ? "" : " bad");
+    msg.textContent = r.ok ? `הצבעתם (${r.you}) נגד ${r.voted_for}. אפשר לשנות עד סוף הישיבה.` : (words[r.error] || r.error);
+    if (r.ok) { mine = player; for (const b of $("cands").children) b.classList.toggle("on", b.textContent === mine); }
+  } catch (e) { msg.className = "msg bad"; msg.textContent = "אין חיבור לזירה."; }
+}
+meeting();
 $("copy").onclick = async () => {
   await navigator.clipboard.writeText($("cmd").textContent);
   $("copy").textContent = "הועתק ✓"; setTimeout(() => { $("copy").textContent = "העתקה"; }, 1800);
