@@ -34,6 +34,16 @@
   .cands button.on { border-color: #FF4D6D; background: #FF4D6D; color: #fff; }
   .msg { min-height: 1.6em; margin-top: 10px; color: #3EE59B; }
   .msg.bad { color: #FF4D6D; }
+  .status.waking { border-color: #22D3F7; color: #22D3F7; }
+  .status.waking .zz { display: inline-block; animation: wake 1.2s ease-in-out infinite; }
+  .status.waking .zz:nth-child(2) { animation-delay: .25s; } .status.waking .zz:nth-child(3) { animation-delay: .5s; }
+  .status.awake { border-color: #3EE59B; color: #3EE59B; animation: pop .5s ease-out; }
+  .bar { height: 6px; margin-top: 10px; border-radius: 99px; background: #0E1B47; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 30%; border-radius: 99px; background: linear-gradient(90deg, #22D3F7, #0A96F6); animation: slide 1.4s ease-in-out infinite; }
+  @keyframes wake { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(-6px); opacity: 1; } }
+  @keyframes pop { 0% { transform: scale(.96); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  @keyframes slide { 0% { margin-inline-start: -30%; } 100% { margin-inline-start: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .status.waking .zz, .bar i, .status.awake { animation: none; } }
   @media (max-width: 600px) { form { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -53,11 +63,13 @@
   <ol>
     <li>פותחים Git Bash ב-VS Code.</li>
     <li>מדביקים (קליק ימני ← Paste, או <code>Shift+Insert</code>) ולוחצים Enter.</li>
-    <li>אמור להופיע <code>Joined as ...</code>. מכאן הבוט שלכם משחק לבד, והטבלה על המקרן.</li>
+    <li>אמור להופיע <code>Joined as ...</code>. אם הזירה ישנה, יופיע "Waking the arena up" והפקודה תנסה שוב לבד עד שתי דקות.</li>
+    <li>הפקודה מדפיסה גם <code>Your screen: ...</code>: זה הקישור האישי שלכם. פותחים אותו בדפדפן, והוא מראה רק את השחקן שלכם. לא משתפים אותו.</li>
+    <li>מכאן הבוט שלכם משחק לבד, והטבלה על המקרן.</li>
   </ol>
   <section class="vote" id="vote">
     <h2>🚨 ישיבת חירום: מי המחבל?</h2>
-    <p>בזירה יש שחקן אחד שהוא מחבל סודי. בכל ישיבת חירום מצביעים מהטלפון. הצבעה נכונה מוסיפה נקודות לשחקן שלכם, אבל רואים אותן רק כשהמחבל נתפס או בסוף. ה-PIN מופיע בטרמינל שבו הבוט רץ. אפשר להצביע מהמחשב (הדף הזה קופץ לכאן לבד כשמתחילה ישיבה) או מהטלפון (ה-QR על המקרן).</p>
+    <p>בזירה יש שחקן אחד שהוא מחבל סודי. בכל ישיבת חירום מצביעים מהטלפון, והקול שלכם נספר יחד עם קולות הבוטים בהחלטה מי מודח. הצבעה נכונה גם מוסיפה נקודות לשחקן שלכם, אבל רואים אותן רק כשהמחבל נתפס או בסוף. ה-PIN מופיע בטרמינל שבו הבוט רץ. אפשר להצביע מהמחשב (הדף הזה קופץ לכאן לבד כשמתחילה ישיבה) או מהטלפון (ה-QR על המקרן).</p>
     <div class="pin"><label>PIN<input id="pin" inputmode="numeric" maxlength="4" placeholder="1234"></label></div>
     <div id="vstate">אין ישיבה עכשיו. הדף יתעדכן לבד.</div>
     <div class="cands" id="cands"></div>
@@ -67,6 +79,9 @@
 <script>
 "use strict";
 const GIST = "a7ca397b2fc3acb74d22f02d06d091ec";
+// The online arena (Render), used when the lecturer's laptop is not hosting. Fill it in after the first deploy,
+// for example "https://kinneret-arena.onrender.com" (no slash at the end). Empty: only the laptop's address works.
+const ONLINE = "";
 const $ = id => document.getElementById(id);
 let address = "";
 
@@ -83,11 +98,40 @@ async function load() {                     // the lecturer's laptop publishes t
     } catch (e) { /* no network */ }
   }
   const fresh = data && data.address && Date.now() - Date.parse(data.started) < 8 * 3600 * 1000;
-  address = fresh ? data.address : "";
+  address = fresh ? data.address : (ONLINE ? ONLINE.replace(/\/+$/, "") : "");
   const s = $("status");
-  s.className = "status " + (address ? "open" : "closed");
-  s.textContent = address ? "הזירה פתוחה. מלאו קוד ושם." : "הזירה עוד לא פתוחה. כשהמרצה יפתח אותה, רעננו את הדף.";
+  if (address && address === ONLINE.replace(/\/+$/, "")) { await wake(s); }
+  else {
+    s.className = "status " + (address ? "open" : "closed");
+    s.textContent = address ? "הזירה פתוחה. מלאו קוד ושם." : "הזירה עוד לא פתוחה. כשהמרצה יפתח אותה, רעננו את הדף.";
+  }
   render();
+}
+
+// A free online server sleeps when nobody uses it and takes about a minute to wake: knock until it answers.
+async function wake(s) {
+  const t0 = Date.now();
+  s.className = "status waking";
+  s.replaceChildren();
+  const title = document.createElement("div"), bar = document.createElement("div");
+  title.append("מעירים את הזירה… ");
+  for (let i = 0; i < 3; i++) { const z = document.createElement("span"); z.className = "zz"; z.textContent = "💤"; title.append(z); }
+  bar.className = "bar"; bar.innerHTML = "<i></i>";
+  const sub = document.createElement("div");
+  sub.style.cssText = "color:#8C98AD;font-size:.9rem;margin-top:6px";
+  s.append(title, bar, sub);
+  while (Date.now() - t0 < 90000) {
+    sub.textContent = `לוקח עד דקה. עברו ${Math.round((Date.now() - t0) / 1000)} שניות.`;
+    try {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(`${address}/healthz`, { cache: "no-store", signal: ctl.signal });
+      clearTimeout(timer);
+      if (r.ok) { s.className = "status awake"; s.textContent = "☀️ הזירה ערה. מלאו קוד ושם."; return; }
+    } catch (e) { /* still asleep */ }
+    await new Promise(res => setTimeout(res, 2500));
+  }
+  s.className = "status closed";
+  s.textContent = "הזירה לא ענתה. רעננו את הדף, ואם זה לא עוזר, תגידו למרצה.";
 }
 
 function render() {
